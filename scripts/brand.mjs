@@ -1,0 +1,144 @@
+/**
+ * Draws every brand asset from code:  npm run brand
+ * The wordmark is Marcellus capitals, widely spaced, with the star mark; the Urdu
+ * wordmark is تاراپوش in Noto Nastaliq Urdu. Both fonts are under the Open Font License.
+ * Letters are converted to outlines, so the SVG files need no font installed.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import * as hb from "harfbuzzjs";
+import sharp from "sharp";
+
+const root = path.resolve(import.meta.dirname, "..");
+const tokens = JSON.parse(fs.readFileSync(path.join(root, "src/styles/brand-tokens.json"), "utf8"));
+const { raat, sona, chaandi, white } = tokens.color;
+
+/** Four-point star with drawn-in sides: reads as a point of light even at 16px. */
+export const STAR = "M12 0.8C12.5 7.6 16.4 11.5 23.2 12 16.4 12.5 12.5 16.4 12 23.2 11.5 16.4 7.6 12.5 0.8 12 7.6 11.5 11.5 7.6 12 0.8Z";
+
+function shape(fontFile, text, { tracking = 0, rtl = false } = {}) {
+  const blob = new hb.Blob(fs.readFileSync(path.join(root, "scripts/fonts", fontFile)));
+  const face = new hb.Face(blob);
+  const font = new hb.Font(face);
+  const buffer = new hb.Buffer();
+  buffer.addText(text);
+  buffer.guessSegmentProperties();
+  hb.shape(font, buffer);
+  const infos = buffer.getGlyphInfos();
+  const pos = buffer.getGlyphPositions();
+  const upem = face.upem;
+  const track = rtl ? 0 : tracking * upem;
+  let x = 0;
+  const glyphs = [];
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  infos.forEach((g, i) => {
+    const p = pos[i];
+    const d = font.glyphToPath(g.codepoint);
+    const gx = x + (p.xOffset ?? p.x_offset ?? 0);
+    const gy = p.yOffset ?? p.y_offset ?? 0;
+    if (d) {
+      glyphs.push({ d, x: gx, y: gy });
+      const nums = d.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
+      for (let k = 0; k + 1 < nums.length; k += 2) {
+        minX = Math.min(minX, nums[k] + gx);
+        maxX = Math.max(maxX, nums[k] + gx);
+        minY = Math.min(minY, nums[k + 1] + gy);
+        maxY = Math.max(maxY, nums[k + 1] + gy);
+      }
+    }
+    x += (p.xAdvance ?? p.x_advance ?? 0) + track;
+  });
+  return { glyphs, minX, maxX, minY, maxY, upem };
+}
+
+/** Glyphs as one SVG group, scaled so the text is `height` tall, top-left at (ox, oy). */
+function textGroup(s, height, ox, oy, fill) {
+  const k = height / (s.maxY - s.minY);
+  const paths = s.glyphs.map((g) => `<path d="${g.d}" transform="translate(${r(g.x)} ${r(g.y)})"/>`).join("");
+  return {
+    width: (s.maxX - s.minX) * k,
+    svg: `<g fill="${fill}" transform="translate(${r(ox - s.minX * k)} ${r(oy + s.maxY * k)}) scale(${r(k, 5)} ${r(-k, 5)})">${paths}</g>`,
+  };
+}
+const r = (n, d = 2) => Number(n.toFixed(d));
+const star = (x, y, size, fill = sona) => `<path d="${STAR}" fill="${fill}" transform="translate(${r(x)} ${r(y)}) scale(${r(size / 24, 4)})"/>`;
+
+const latin = shape("Marcellus-Regular.ttf", "TARAPOSH", { tracking: 0.16 });
+const urdu = shape("NotoNastaliqUrdu.ttf", "تاراپوش", { rtl: true });
+
+function wordmark(textFill) {
+  const H = 22; // cap height
+  const starSize = 20;
+  const gap = 12;
+  const t = textGroup(latin, H, starSize + gap, 5, textFill);
+  const W = Math.ceil(starSize + gap + t.width);
+  return { W, Hh: 32, body: `${star(0, 6, starSize)}${t.svg}` };
+}
+function urduMark(textFill) {
+  const H = 46;
+  const t = textGroup(urdu, H, 0, 2, textFill);
+  const W = Math.ceil(t.width + 26);
+  return { W, Hh: 50, body: `${t.svg}${star(t.width + 8, 2, 16)}` };
+}
+const svgDoc = (w, h, body, title) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${title}"><title>${title}</title>${body}</svg>\n`;
+
+const out = (p, data) => {
+  const f = path.join(root, p);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, data);
+  console.log("wrote", p);
+};
+
+// --- SVG files -----------------------------------------------------------
+const light = wordmark(raat);
+const dark = wordmark(white);
+const urduLight = urduMark(raat);
+const urduDark = urduMark(white);
+out("public/brand/logo-light.svg", svgDoc(light.W, light.Hh, light.body, "Taraposh"));
+out("public/brand/logo-dark.svg", svgDoc(dark.W, dark.Hh, dark.body, "Taraposh"));
+out("public/brand/logo-urdu-light.svg", svgDoc(urduLight.W, urduLight.Hh, urduLight.body, "Taraposh in Urdu"));
+out("public/brand/logo-urdu-dark.svg", svgDoc(urduDark.W, urduDark.Hh, urduDark.body, "Taraposh in Urdu"));
+out("public/brand/mark.svg", svgDoc(24, 24, `<path d="${STAR}" fill="${sona}"/>`, "Taraposh star"));
+
+const iconSvg = (size, pad, radius) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${radius}" fill="${raat}"/>${star(pad, pad, size - pad * 2)}</svg>`;
+out("src/app/icon.svg", iconSvg(32, 5, 7));
+
+// --- React component data ------------------------------------------------
+out(
+  "src/components/brand-paths.ts",
+  `// Generated by scripts/brand.mjs. Do not edit by hand.\nexport const STAR_PATH = ${JSON.stringify(STAR)};\nexport const WORDMARK = { width: ${light.W}, height: ${light.Hh}, body: ${JSON.stringify(wordmark("currentColor").body)} };\nexport const WORDMARK_URDU = { width: ${urduLight.W}, height: ${urduLight.Hh}, body: ${JSON.stringify(urduMark("currentColor").body)} };\n`,
+);
+
+// --- PNG files -----------------------------------------------------------
+const png = async (p, svg, w, h) => {
+  const f = path.join(root, p);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  await sharp(Buffer.from(svg), { density: 300 }).resize(w, h).png({ compressionLevel: 9 }).toFile(f);
+  console.log("wrote", p);
+};
+await png("src/app/apple-icon.png", iconSvg(180, 36, 0), 180, 180);
+await png("public/icons/icon-192.png", iconSvg(192, 40, 0), 192, 192);
+await png("public/icons/icon-512.png", iconSvg(512, 106, 0), 512, 512);
+await png("public/icons/icon-maskable-512.png", iconSvg(512, 150, 0), 512, 512);
+
+// Instagram profile picture: the star and the Urdu wordmark on night.
+{
+  const S = 1080;
+  const t = textGroup(urdu, 190, 0, 0, white);
+  const body = `<rect width="${S}" height="${S}" fill="${raat}"/>${star(S / 2 - 70, 250, 140)}<g transform="translate(${r((S - t.width) / 2)} 500)">${t.svg}</g>`;
+  await png("public/brand/instagram-profile.png", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}">${body}</svg>`, S, S);
+}
+
+// Share image: one fine constellation, the wordmark, the Urdu wordmark.
+{
+  const W = 1200, Hh = 630;
+  const pts = [[150, 470], [330, 300], [520, 380], [690, 190], [900, 260], [1060, 120]];
+  const line = `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${sona}" stroke-opacity="0.55" stroke-width="1.5"/>`;
+  const stars = pts.map(([x, y], i) => star(x - (i === 3 ? 20 : 10), y - (i === 3 ? 20 : 10), i === 3 ? 40 : 20)).join("");
+  const lt = textGroup(latin, 64, 0, 0, white);
+  const ut = textGroup(urdu, 78, 0, 0, chaandi);
+  const body = `<rect width="${W}" height="${Hh}" fill="${raat}"/>${line}${stars}<g transform="translate(150 500)">${lt.svg}</g><g transform="translate(${r(W - 150 - ut.width)} 470)">${ut.svg}</g>`;
+  await png("public/og.png", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Hh}">${body}</svg>`, W, Hh);
+}
