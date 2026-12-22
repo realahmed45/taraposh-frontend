@@ -40,8 +40,17 @@ export interface PlacedOrder {
   items: { variantId: string; qty: number; unitPrice: number; title: string }[];
 }
 
-export function Checkout({ cities, site }: { cities: City[]; site: Site | null }) {
+export function Checkout({ cities: savedCities, site }: { cities: City[]; site: Site | null }) {
   const router = useRouter();
+  // The page is saved ahead of time. If the shop API was unreachable at that moment the
+  // saved list is empty, so ask again from the browser instead of showing no cities.
+  const [cities, setCities] = useState(savedCities);
+  useEffect(() => {
+    if (savedCities.length) return;
+    call<{ cities: City[] }>("/cities")
+      .then((r) => setCities(r.cities))
+      .catch(() => undefined);
+  }, [savedCities]);
   const { items, ready, couponCode, clear, refresh } = useBag();
   const [form, setForm] = useState<Form>(EMPTY);
   const [method, setMethod] = useState<Method>("cod");
