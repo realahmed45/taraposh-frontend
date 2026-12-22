@@ -26,11 +26,14 @@ export function VariantsEditor({
   setVariants,
   errors,
   attributes,
+  madeToOrder = false,
 }: {
   variants: VariantDraft[];
   setVariants: (fn: (prev: VariantDraft[]) => VariantDraft[]) => void;
   errors: Record<string, string>;
   attributes: Attribute[];
+  /** Made-to-order pieces don't count stock, so the stock fields are left out. */
+  madeToOrder?: boolean;
 }) {
   const [remove, setRemove] = useState<VariantDraft | null>(null);
   const [genOpen, setGenOpen] = useState(false);
@@ -77,10 +80,11 @@ export function VariantsEditor({
                 <Input label="Compare-at price (Rs)" optional inputMode="numeric" className="tnum" value={v.compareAtPrice} onChange={(ev) => set(v.uid, { compareAtPrice: ev.target.value })} error={e("compareAtPrice")} hint="Only if it was genuinely charged before." />
                 <Input label="Unit cost (Rs)" optional inputMode="numeric" className="tnum" value={v.unitCost} onChange={(ev) => set(v.uid, { unitCost: ev.target.value })} error={e("unitCost")} hint="What you pay the vendor. Used for profit." />
                 <Input label="Vendor SKU" optional value={v.vendorSku} onChange={(ev) => set(v.uid, { vendorSku: ev.target.value })} error={e("vendorSku")} maxLength={60} />
-                <Input label="Low-stock level" optional inputMode="numeric" className="tnum" value={v.lowStockLevel} onChange={(ev) => set(v.uid, { lowStockLevel: ev.target.value })} error={e("lowStockLevel")} hint="You are alerted at or under this number." />
-                {!saved && <Input label="Opening stock" optional inputMode="numeric" className="tnum" value={v.initialStock} onChange={(ev) => set(v.uid, { initialStock: ev.target.value })} error={e("initialStock")} hint="How many you have right now." />}
+                {!madeToOrder && <Input label="Low-stock level" optional inputMode="numeric" className="tnum" value={v.lowStockLevel} onChange={(ev) => set(v.uid, { lowStockLevel: ev.target.value })} error={e("lowStockLevel")} hint="You are alerted at or under this number." />}
+                {!saved && !madeToOrder && <Input label="Opening stock" optional inputMode="numeric" className="tnum" value={v.initialStock} onChange={(ev) => set(v.uid, { initialStock: ev.target.value })} error={e("initialStock")} hint="How many you have right now." />}
               </div>
-              {saved && (
+              {madeToOrder && <p className="mt-3 text-sm text-ink-muted">Made to order: stock isn&apos;t counted for this variant.</p>}
+              {saved && !madeToOrder && (
                 <p className="tnum mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted">
                   <span>On hand {v.onHand ?? 0}</span>
                   <span>Reserved {v.reserved ?? 0}</span>

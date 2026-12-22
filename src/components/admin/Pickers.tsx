@@ -61,11 +61,11 @@ export function VariantPicker({ open, onClose, onPick, title = "Add a piece" }: 
                   <p className="truncate font-semibold">{v.title}</p>
                   <p className="tnum truncate text-sm text-ink-muted">
                     {v.label ? `${v.label} · ` : ""}
-                    {v.sku} · {v.available} available
+                    {v.sku} · {v.madeToOrder ? "Made to order" : `${v.available} available`}
                   </p>
                 </div>
-                <Button variant="secondary" disabled={v.available < 1} onClick={() => onPick(v)}>
-                  {v.available < 1 ? "Sold out" : "Add"}
+                <Button variant="secondary" disabled={!v.madeToOrder && v.available < 1} onClick={() => onPick(v)}>
+                  {!v.madeToOrder && v.available < 1 ? "Sold out" : "Add"}
                 </Button>
               </li>
             ))}

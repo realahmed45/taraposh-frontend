@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { EditCustomerDialog, EditItemsDialog, ReasonDialog } from "@/components/admin/orders/Dialogs";
+import { ItemNotes, MeasurementsTable } from "@/components/admin/orders/ItemNotes";
 import { Badge, Card, Confirm, ErrorState, Loading, PageHeader, PaymentBadge, Row, StatusBadge, Thumb } from "@/components/admin/ui";
 import { Button, ButtonLink, buttonClass } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
@@ -217,6 +218,7 @@ export default function OrderPage() {
                           {i.variantLabel ? `${i.variantLabel} · ` : ""}
                           {i.sku}
                         </span>
+                        <ItemNotes item={i} />
                       </span>
                       <span className="tnum shrink-0 rounded-full bg-chaandi px-3 py-1 font-semibold">× {i.qty}</span>
                     </label>
@@ -382,6 +384,7 @@ export default function OrderPage() {
                       {i.variantLabel ? `${i.variantLabel} · ` : ""}
                       {i.sku} · {rs(i.unitPrice)} × {i.qty}
                     </p>
+                    <ItemNotes item={i} />
                     {i.inspection !== "none" && <Badge tone={i.inspection === "pending" ? "warning" : i.inspection === "restocked" ? "success" : "error"} className="mt-1">{i.inspection === "pending" ? "To inspect" : i.inspection === "restocked" ? "Back on sale" : "Written off"}</Badge>}
                   </div>
                   <span className="tnum shrink-0 font-semibold">{rs(i.lineTotal)}</span>
@@ -462,6 +465,9 @@ export default function OrderPage() {
                 <Row label="Returned">{customer.returnedCount}</Row>
                 <Row label="Cancelled">{customer.cancelledCount}</Row>
                 {customer.notes && <p className="mt-2 whitespace-pre-wrap rounded-md bg-chaandi px-3 py-2 text-sm">{customer.notes}</p>}
+                {customer.measurements?.length === 10 && (
+                  <MeasurementsTable m={customer.measurements} title={`Latest measurements on file${customer.measurementsAt ? `, sent ${pkDate(customer.measurementsAt)}` : ""} (width, mm)`} />
+                )}
                 <Link href={`/admin/customers/${customer.id}`} className="mt-2 inline-flex min-h-11 items-center font-semibold text-raat underline underline-offset-2">
                   Open customer
                 </Link>

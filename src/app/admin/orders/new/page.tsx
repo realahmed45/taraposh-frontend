@@ -21,6 +21,8 @@ interface Line {
   sku: string;
   image: string;
   available: number;
+  /** Made after ordering: no stock limit. */
+  madeToOrder?: boolean;
   price: number | null;
   qty: number;
 }
@@ -53,7 +55,7 @@ export default function NewOrderPage() {
       setLines((ls) => ls.map((l) => (l.variantId === v.id ? { ...l, qty: Math.min(l.qty + 1, Math.max(1, l.available)) } : l)));
       return;
     }
-    setLines((ls) => [...ls, { variantId: v.id, title: v.title, label: v.label, sku: v.sku, image: v.image, available: v.available, price: null, qty: 1 }]);
+    setLines((ls) => [...ls, { variantId: v.id, title: v.title, label: v.label, sku: v.sku, image: v.image, available: v.madeToOrder ? 50 : v.available, madeToOrder: !!v.madeToOrder, price: null, qty: 1 }]);
     // The stock list has no prices, so read this piece's price from its product.
     call<AdminProduct>(`/admin/catalog/products/${v.productId}`)
       .then((p) => {
@@ -117,7 +119,7 @@ export default function NewOrderPage() {
                     <p className="truncate font-semibold">{l.title}</p>
                     <p className="tnum truncate text-sm text-ink-muted">
                       {l.label ? `${l.label} · ` : ""}
-                      {l.sku} · {l.available} available{l.price !== null ? ` · ${rs(l.price)} each` : ""}
+                      {l.sku} · {l.madeToOrder ? "Made to order" : `${l.available} available`}{l.price !== null ? ` · ${rs(l.price)} each` : ""}
                     </p>
                   </div>
                   <div className="flex items-center gap-1">

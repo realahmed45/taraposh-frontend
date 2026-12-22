@@ -18,7 +18,7 @@ export function Reorder({ token }: { token: string }) {
   useEffect(() => {
     if (!ready || ran.current) return;
     ran.current = true;
-    call<{ items: { variantId: string; qty: number }[] }>(`/reorder/${encodeURIComponent(token)}`)
+    call<{ items: { variantId: string; qty: number; measurements?: number[] }[] }>(`/reorder/${encodeURIComponent(token)}`)
       .then((r) => {
         add(r.items, { open: false });
         router.replace("/bag");

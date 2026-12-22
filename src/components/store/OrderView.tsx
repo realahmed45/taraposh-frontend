@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Picture } from "@/components/Picture";
 import { pkDate, rs } from "@/lib/format";
+import { formatHands, isMeasurements } from "@/lib/measurements";
 import type { PublicOrder } from "@/lib/types";
 import { StarLine } from "./Constellation";
 
@@ -97,6 +98,16 @@ export function OrderItems({ o }: { o: PublicOrder }) {
               <p className="tnum text-sm text-ink-muted">
                 {i.variantLabel ? `${i.variantLabel} · ` : ""}Qty {i.qty}
               </p>
+              {i.madeToOrder && !!i.makingDays && (
+                <p className="text-sm text-ink-muted">
+                  Made to order. Ready to ship in {i.makingDays} {i.makingDays === 1 ? "day" : "days"}.
+                </p>
+              )}
+              {isMeasurements(i.measurements) && (
+                <p className="tnum text-sm text-ink-muted">
+                  Your measurements: left {formatHands(i.measurements).left}, right {formatHands(i.measurements).right}
+                </p>
+              )}
             </div>
             <p className="tnum shrink-0 text-[15px] font-medium">{rs(i.lineTotal)}</p>
           </li>

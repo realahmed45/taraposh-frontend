@@ -70,6 +70,13 @@ export interface Product {
   priceMin: number;
   priceMax: number;
   inStock: boolean;
+  /** Made after ordering: never sold out because of stock. */
+  madeToOrder?: boolean;
+  makingDays?: number | null;
+  /** Making slots left today. null = no daily limit. */
+  slotsLeftToday?: number | null;
+  /** The "custom" size option asks for the customer's measurements. */
+  acceptsMeasurements?: boolean;
   isDemo: boolean;
   related: ProductCard[];
   looks: Look[];
@@ -123,6 +130,8 @@ export interface City {
 }
 
 export interface QuoteLine {
+  /** The line's identity in the bag: variant, plus measurements when there are any. */
+  key: string;
   productId: string;
   variantId: string;
   sku: string;
@@ -135,6 +144,9 @@ export interface QuoteLine {
   lineTotal: number;
   available: number;
   lookId: string | null;
+  measurements?: number[] | null;
+  madeToOrder?: boolean;
+  makingDays?: number | null;
   problem: string | null;
 }
 
@@ -164,7 +176,7 @@ export interface PublicOrder {
   createdAt: string;
   statusTimes: Record<string, string>;
   courier: { name?: string; trackingNumber?: string; trackingUrl?: string } | null;
-  items: { id: string; title: string; variantLabel: string; qty: number; image: string; slug: string; lineTotal: number; variantId: string }[];
+  items: { id: string; title: string; variantLabel: string; qty: number; image: string; slug: string; lineTotal: number; variantId: string; madeToOrder?: boolean; makingDays?: number | null; measurements?: number[] }[];
   subtotal: number;
   discount: number;
   advanceDiscount: number;

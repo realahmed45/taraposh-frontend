@@ -7,6 +7,7 @@ import { Picture } from "@/components/Picture";
 import { Button, Spinner } from "@/components/ui/Button";
 import { call, errorMessage } from "@/lib/client";
 import { cx, rs } from "@/lib/format";
+import { formatHands, isMeasurements } from "@/lib/measurements";
 import type { Quote, QuoteLine } from "@/lib/types";
 import { useBag } from "./Bag";
 
@@ -14,7 +15,29 @@ const PROBLEM: Record<string, (l: QuoteLine) => string> = {
   sold_out: () => "Sold out since you added it. Remove it to continue.",
   not_enough: (l) => `Only ${l.available} left. Lower the quantity to continue.`,
   unavailable: () => "No longer available. Remove it to continue.",
+  slots_full: (l) => (l.available > 0 ? `Only ${l.available} making slot${l.available === 1 ? "" : "s"} left today. Lower the quantity, or order the rest tomorrow.` : "Today's making slots are taken. Remove it and order tomorrow."),
+  measurements_missing: () => "This size needs your measurements. Remove it and add it again from its page.",
+  measurements_unwanted: () => "This size no longer takes measurements. Remove it and add it again from its page.",
 };
+
+/** What stops a bag line, in words. Shared by the bag and the checkout summary. */
+export const lineProblem = (l: QuoteLine) => (l.problem ? (PROBLEM[l.problem]?.(l) ?? "No longer available. Remove it to continue.") : null);
+
+/** Made-to-order time and the customer's measurements, under a line's title. */
+export function LineNotes({ l }: { l: QuoteLine }) {
+  const hands = isMeasurements(l.measurements) ? formatHands(l.measurements) : null;
+  if (!hands && !(l.madeToOrder && l.makingDays)) return null;
+  return (
+    <span className="block text-sm text-ink-muted">
+      {l.madeToOrder && !!l.makingDays && <span className="block">Made to order. Ready to ship in {l.makingDays} {l.makingDays === 1 ? "day" : "days"}.</span>}
+      {hands && (
+        <span className="tnum block">
+          Your measurements: left {hands.left}, right {hands.right}
+        </span>
+      )}
+    </span>
+  );
+}
 
 function Line({ l, onClose, joined }: { l: QuoteLine; onClose?: () => void; joined: "none" | "first" | "middle" | "last" }) {
   const { setQty, remove } = useBag();
@@ -40,23 +63,24 @@ function Line({ l, onClose, joined }: { l: QuoteLine; onClose?: () => void; join
               {l.title}
             </Link>
             {l.variantLabel && <p className="text-sm text-ink-muted">{l.variantLabel}</p>}
+            <LineNotes l={l} />
           </div>
           <p className="tnum shrink-0 text-[15px] font-medium">{rs(l.lineTotal)}</p>
         </div>
-        {l.problem && <p className="mt-1.5 text-sm text-error">{PROBLEM[l.problem]?.(l)}</p>}
+        {l.problem && <p className="mt-1.5 text-sm text-error">{lineProblem(l)}</p>}
         <div className="mt-2 flex items-center justify-between">
           <div className="inline-flex items-center rounded-md border border-line" role="group" aria-label={`Quantity of ${l.title}`}>
-            <button type="button" className="grid size-11 place-items-center text-lg disabled:opacity-40" onClick={() => setQty(l.variantId, l.qty - 1)} aria-label="One fewer" disabled={l.qty <= 1}>
+            <button type="button" className="grid size-11 place-items-center text-lg disabled:opacity-40" onClick={() => setQty(l.key, l.qty - 1)} aria-label="One fewer" disabled={l.qty <= 1}>
               −
             </button>
             <span className="tnum w-8 text-center text-[15px]" aria-live="polite">
               {l.qty}
             </span>
-            <button type="button" className="grid size-11 place-items-center text-lg disabled:opacity-40" onClick={() => setQty(l.variantId, l.qty + 1)} aria-label="One more" disabled={l.qty >= max}>
+            <button type="button" className="grid size-11 place-items-center text-lg disabled:opacity-40" onClick={() => setQty(l.key, l.qty + 1)} aria-label="One more" disabled={l.qty >= max}>
               +
             </button>
           </div>
-          <button type="button" onClick={() => remove(l.variantId)} className="min-h-11 px-2 text-sm text-ink-muted underline underline-offset-4 hover:text-ink">
+          <button type="button" onClick={() => remove(l.key)} className="min-h-11 px-2 text-sm text-ink-muted underline underline-offset-4 hover:text-ink">
             Remove
           </button>
         </div>
@@ -69,13 +93,13 @@ export function BagLines({ quote, onClose }: { quote: Quote; onClose?: () => voi
   // Pieces from one look sit together and are joined by the line.
   const groups = new Map<string, QuoteLine[]>();
   for (const l of quote.lines) {
-    const k = l.lookId ?? `solo:${l.variantId}`;
+    const k = l.lookId ?? `solo:${l.key}`;
     groups.set(k, [...(groups.get(k) ?? []), l]);
   }
   return (
     <ul className="divide-y divide-line">
       {[...groups.values()].flatMap((g) =>
-        g.map((l, i) => <Line key={l.variantId} l={l} onClose={onClose} joined={g.length < 2 ? "none" : i === 0 ? "first" : i === g.length - 1 ? "last" : "middle"} />),
+        g.map((l, i) => <Line key={l.key} l={l} onClose={onClose} joined={g.length < 2 ? "none" : i === 0 ? "first" : i === g.length - 1 ? "last" : "middle"} />),
       )}
     </ul>
   );

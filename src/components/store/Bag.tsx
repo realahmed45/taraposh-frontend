@@ -4,13 +4,19 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from "react";
 import { call } from "@/lib/client";
 import type { Quote } from "@/lib/types";
+import { isMeasurements, lineKey } from "@/lib/measurements";
 import { track } from "@/lib/tracking";
 
 export interface BagItem {
   variantId: string;
   qty: number;
   lookId?: string | null;
+  /** Ten widths in mm, for the "send my measurements" size. Part of the line's identity. */
+  measurements?: number[] | null;
 }
+
+/** Two lines of one variant with different measurements are different lines. */
+export const bagKey = (i: BagItem) => lineKey(i.variantId, i.measurements);
 
 interface BagState {
   items: BagItem[];
@@ -23,8 +29,9 @@ interface BagState {
   open: boolean;
   setOpen: (o: boolean) => void;
   add: (items: BagItem[], opts?: { open?: boolean; value?: number; from?: HTMLElement | null }) => void;
-  setQty: (variantId: string, qty: number) => void;
-  remove: (variantId: string) => void;
+  /** key: the line's key (bagKey, or key on a quote line). */
+  setQty: (key: string, qty: number) => void;
+  remove: (key: string) => void;
   clear: () => void;
   replace: (items: BagItem[]) => void;
   setCoupon: (code: string) => void;
@@ -44,7 +51,7 @@ export function useBag() {
 
 function valid(x: unknown): x is BagItem {
   const i = x as BagItem;
-  return !!i && typeof i.variantId === "string" && /^[a-f0-9]{24}$/.test(i.variantId) && Number.isInteger(i.qty) && i.qty > 0;
+  return !!i && typeof i.variantId === "string" && /^[a-f0-9]{24}$/.test(i.variantId) && Number.isInteger(i.qty) && i.qty > 0 && (i.measurements == null || isMeasurements(i.measurements));
 }
 
 /** A point of light travels from the tapped button to the bag. */
@@ -143,9 +150,9 @@ export function BagProvider({ children }: { children: ReactNode }) {
     const add: BagState["add"] = (adding, opts) => {
       const next = [...items];
       for (const a of adding) {
-        const i = next.findIndex((x) => x.variantId === a.variantId);
+        const i = next.findIndex((x) => bagKey(x) === bagKey(a));
         if (i > -1) next[i] = { ...next[i], qty: Math.min(MAX_QTY, next[i].qty + a.qty), lookId: next[i].lookId ?? a.lookId ?? null };
-        else next.push({ variantId: a.variantId, qty: Math.min(MAX_QTY, a.qty), lookId: a.lookId ?? null });
+        else next.push({ variantId: a.variantId, qty: Math.min(MAX_QTY, a.qty), lookId: a.lookId ?? null, ...(isMeasurements(a.measurements) ? { measurements: a.measurements } : {}) });
       }
       save(next.slice(0, 30));
       if (opts?.from) flyStar(opts.from);
@@ -163,8 +170,8 @@ export function BagProvider({ children }: { children: ReactNode }) {
       open,
       setOpen,
       add,
-      setQty: (variantId, qty) => save(qty <= 0 ? items.filter((i) => i.variantId !== variantId) : items.map((i) => (i.variantId === variantId ? { ...i, qty: Math.min(MAX_QTY, qty) } : i))),
-      remove: (variantId) => save(items.filter((i) => i.variantId !== variantId)),
+      setQty: (key, qty) => save(qty <= 0 ? items.filter((i) => bagKey(i) !== key) : items.map((i) => (bagKey(i) === key ? { ...i, qty: Math.min(MAX_QTY, qty) } : i))),
+      remove: (key) => save(items.filter((i) => bagKey(i) !== key)),
       clear: () => {
         save([]);
         setCouponCode("");

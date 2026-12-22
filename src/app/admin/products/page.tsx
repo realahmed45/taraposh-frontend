@@ -208,8 +208,14 @@ function ProductsScreen() {
                     <span className="tnum">{p.variants > 0 ? priceRange(p.priceMin, p.priceMax) : "No price yet"}</span>
                   </span>
                   <span className="tnum mt-0.5 block text-sm text-ink-muted">
-                    <span className={cx(p.available === 0 && p.variants > 0 && "font-semibold text-error")}>{p.available} available</span>
-                    {p.reserved > 0 ? ` · ${p.reserved} reserved` : ""} · {p.variants} {p.variants === 1 ? "variant" : "variants"} · edited {timeAgo(p.updatedAt)}
+                    {p.fulfilment === "made_to_order" ? (
+                      <span>Made to order</span>
+                    ) : (
+                      <>
+                        <span className={cx(p.available === 0 && p.variants > 0 && "font-semibold text-error")}>{p.available} available</span>
+                        {p.reserved > 0 ? ` · ${p.reserved} reserved` : ""}
+                      </>
+                    )} · {p.variants} {p.variants === 1 ? "variant" : "variants"} · edited {timeAgo(p.updatedAt)}
                   </span>
                 </span>
               </Link>

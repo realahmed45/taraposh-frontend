@@ -1,0 +1,305 @@
+/*
+ * The home banner: the one loud moment on the site.
+ *
+ * Rule of this file: the plain styles ARE the finished frame. Every opening
+ * animation only describes where an element comes from (a `from` keyframe with
+ * `backwards` fill), so with no animation at all (reduced motion, or a browser
+ * that is slow to start) the finished banner is simply there.
+ * Only `transform` and `opacity` are animated.
+ *
+ * Layout uses container queries, so the same banner composes itself correctly
+ * inside the admin preview boxes as well as on the real page.
+ */
+
+.bn {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  background: var(--color-raat);
+  color: var(--color-white);
+}
+.bn-grid {
+  display: grid;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+/* ----------------------------- the picture ----------------------------- */
+
+.bn-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  /* where the ten lights leave towards: down to the wordmark on a phone */
+  --bn-sx: 0px;
+  --bn-sy: 120px;
+}
+/* The picture melts into the night where the words begin. */
+.bn-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 66%, var(--color-raat) 100%);
+}
+
+/* Three depth layers. Each is a touch larger than the frame so a small shift never shows an edge. */
+.bn-layer {
+  position: absolute;
+  inset: -2%;
+  transform: translate3d(calc(var(--bn-px, 0) * var(--bn-k)), calc(var(--bn-py, 0) * var(--bn-k) * 0.6), 0);
+  transition: transform 0.6s var(--ease-soft);
+}
+.bn-l1 { --bn-k: -3px; }
+.bn-l2 { --bn-k: 5px; }
+.bn-l3 { --bn-k: 9px; }
+.bn-top { z-index: 3; pointer-events: none; }
+
+.bn-fill { position: absolute; inset: 0; }
+.bn-fill > img,
+.bn-fill > svg,
+.bn-hand > img,
+.bn-hand > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bn-hand {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-soft);
+}
+.bn-hand[data-on="true"] { opacity: 1; }
+
+/* Phones: a very slow drift instead of following a pointer. Never motion sensors. */
+@keyframes bn-drift {
+  from { transform: translate3d(calc(var(--bn-k) * -0.6), 0, 0); }
+  to { transform: translate3d(calc(var(--bn-k) * 0.6), calc(var(--bn-k) * -0.4), 0); }
+}
+@media (hover: none) {
+  .bn-layer { animation: bn-drift 22s ease-in-out infinite alternate; }
+  .bn-off .bn-layer { animation-play-state: paused; }
+}
+
+/* ----------------------------- the opening, once ----------------------------- */
+
+@keyframes bn-in { from { opacity: 0; } }
+@keyframes bn-rise { from { transform: translate3d(0, var(--bn-from, 7%), 0); } }
+@keyframes bn-up { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+@keyframes bn-light {
+  from { opacity: 0; transform: scale(0.2); }
+  60% { opacity: 1; transform: scale(1.6); }
+}
+@keyframes bn-spark {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--bn-sx), var(--bn-sy), 0) scale(0.4); }
+}
+@keyframes bn-tick { from, to { opacity: 1; } }
+@keyframes bn-tick-last {
+  0%, 55% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes bn-fly { from { opacity: 0; transform: translate(var(--bn-fx), var(--bn-fy)); } }
+@keyframes bn-sweep {
+  0% { opacity: 0; transform: translate3d(-110%, 0, 0) skewX(-12deg); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(250%, 0, 0) skewX(-12deg); }
+}
+
+/* 1. A few points of light. */
+.bn-pt { animation: bn-in 0.5s ease-out var(--bn-delay, 0s) backwards; }
+
+/* 2. She rises; her hands follow. Both are in the frame from the first paint. */
+.bn-rise { animation: bn-rise 0.9s var(--ease-soft) 0.15s backwards; }
+.bn-rise-hand { --bn-from: 12%; animation: bn-rise 0.9s var(--ease-soft) 0.3s backwards; }
+
+/* 3. The nails light one by one. */
+.bn-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  color: var(--color-sona);
+  pointer-events: none;
+}
+.bn-dot::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: var(--color-sona);
+  opacity: 0.28;
+  transition: transform 0.3s var(--ease-soft);
+}
+.bn-dot > svg { position: relative; display: block; width: 100%; height: 100%; }
+.bn-dot-intro { animation: bn-light 0.45s var(--ease-soft) var(--bn-delay, 0s) backwards; }
+.bn-dot-swap { animation: bn-in 0.5s ease-out var(--bn-delay, 0s) backwards; }
+
+/* The whole hand is one button; the dots answer when it is hovered, focused or open. */
+.bn-hit {
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 12px;
+  pointer-events: auto;
+  background: transparent;
+}
+.bn-hit:hover ~ .bn-dot::before,
+.bn-hit:focus-visible ~ .bn-dot::before,
+.bn-hit[aria-expanded="true"] ~ .bn-dot::before { transform: scale(1.5); }
+
+.bn-count {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  color: var(--color-sona);
+  font-size: 20px;
+  line-height: 44px;
+  text-align: center;
+  pointer-events: none;
+}
+.bn-count > span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: bn-tick 0.1s linear var(--bn-delay, 0s);
+}
+.bn-count > span:last-child { animation: bn-tick-last 0.7s linear var(--bn-delay, 0s); }
+
+/* 4. The ten lights leave the nails ... */
+.bn-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--color-sona);
+  opacity: 0;
+  pointer-events: none;
+  animation: bn-spark 0.55s ease-in var(--bn-delay, 0s);
+}
+
+/* ... and arrive as the ten stars of the wordmark. */
+.bn-logo {
+  display: block;
+  width: min(74cqw, 300px);
+  height: auto;
+  overflow: visible;
+  --bn-fx: 0px;
+  --bn-fy: -90px;
+}
+.bn-letters { animation: bn-in 0.5s ease-out 2.05s backwards; }
+.bn-star { animation: bn-fly 0.55s var(--ease-soft) var(--bn-delay, 0s) backwards; }
+
+.bn-copy {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -52px;
+  padding: 0 20px 44px;
+  text-align: center;
+}
+.bn-line {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(30px, 9.5cqw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.005em;
+  animation: bn-up 0.5s var(--ease-soft) 2.4s backwards;
+}
+/* Stacked until there is clearly room for both side by side, so a late font can never re-wrap them. */
+.bn-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 22px;
+  animation: bn-up 0.5s var(--ease-soft) 2.55s backwards;
+}
+
+/* The next set arrives under a soft sweep of light. */
+.bn-sweep {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  z-index: 3;
+  width: 45%;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    color-mix(in srgb, var(--color-white) 20%, transparent) 45%,
+    color-mix(in srgb, var(--color-sona) 28%, transparent) 55%,
+    transparent
+  );
+  animation: bn-sweep 0.9s var(--ease-soft);
+}
+
+/* ----------------------------- 700px and wider: picture left, words beside her ----------------------------- */
+
+@container (min-width: 700px) {
+  .bn-grid {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .bn-stage {
+    width: min(50cqw, 688px, max(340px, calc((100dvh - 64px) * 0.8)));
+    --bn-sx: 150px;
+    --bn-sy: -10px;
+  }
+  .bn-stage::after { background: linear-gradient(to right, transparent 80%, var(--color-raat) 100%); }
+  .bn-copy {
+    align-items: flex-start;
+    margin-top: 0;
+    padding: 40px clamp(28px, 5.5cqw, 80px);
+    text-align: left;
+  }
+  .bn-logo {
+    width: min(36cqw, 460px);
+    --bn-fx: -130px;
+    --bn-fy: 10px;
+  }
+  .bn-line {
+    margin-top: 18px;
+    font-size: clamp(34px, 4.6cqw, 68px);
+  }
+  .bn-actions {
+    max-width: 280px;
+    margin-top: 32px;
+  }
+}
+
+@container (min-width: 1000px) {
+  .bn-actions {
+    flex-direction: row;
+    max-width: none;
+  }
+  .bn-actions > * { flex: 0 0 auto; }
+}
+
+/* ----------------------------- reduced motion: the finished frame, at once ----------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .bn *,
+  .bn *::before,
+  .bn *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .bn-layer { transform: none !important; }
+}

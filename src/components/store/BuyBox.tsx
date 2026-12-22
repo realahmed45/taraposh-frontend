@@ -7,10 +7,12 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input, Notice, Select } from "@/components/ui/Field";
 import { call, errorMessage } from "@/lib/client";
 import { cx, rs, waLink } from "@/lib/format";
+import { CUSTOM_SIZE_SLUG, loadSavedMeasurements, parseWidth, saveMeasurements } from "@/lib/measurements";
 import { track } from "@/lib/tracking";
 import type { City, Product, Site, Variant } from "@/lib/types";
 import { useBag } from "./Bag";
 import { Gallery } from "./Gallery";
+import { MeasurementFields } from "./Measurements";
 
 function BackInStock({ variant }: { variant: Variant }) {
   const [channel, setChannel] = useState<"whatsapp" | "email">("whatsapp");
@@ -126,6 +128,32 @@ export function BuyBox({ product, cities, site, siteUrl }: { product: Product; c
   const mainBtn = useRef<HTMLDivElement>(null);
   const variant = product.variants.find((v) => v.id === variantId) ?? first;
 
+  // Made to order: today's making slots, asked live because this page is saved ahead of time.
+  const madeToOrder = !!product.madeToOrder;
+  const [slots, setSlots] = useState<number | null>(product.slotsLeftToday ?? null);
+  useEffect(() => {
+    if (!madeToOrder) return;
+    call<{ slotsLeftToday: number | null }>(`/products/${encodeURIComponent(product.slug)}/making`)
+      .then((r) => setSlots(r.slotsLeftToday))
+      .catch(() => undefined);
+  }, [madeToOrder, product.slug]);
+  const slotsFull = madeToOrder && slots === 0;
+  useEffect(() => {
+    if (madeToOrder && slots) setQty((q) => Math.min(q, slots));
+  }, [madeToOrder, slots]);
+
+  // "Send my measurements": ten widths, pre-filled from this device when saved before.
+  const [widths, setWidths] = useState<string[]>(() => Array.from({ length: 10 }, () => ""));
+  const [remember, setRemember] = useState(true);
+  const [prefilled, setPrefilled] = useState(false);
+  const [showWidthErrors, setShowWidthErrors] = useState(false);
+  useEffect(() => {
+    const saved = loadSavedMeasurements();
+    if (!saved) return;
+    setWidths(saved.map(String));
+    setPrefilled(true);
+  }, []);
+
   const axes = useMemo(() => {
     const m = new Map<string, { name: string; options: { slug: string; name: string }[] }>();
     for (const v of product.variants)
@@ -171,10 +199,31 @@ export function BuyBox({ product, cities, site, siteUrl }: { product: Product; c
   };
 
   const focusImage = product.images.find((im) => im.variantIds?.includes(variant.id))?.id ?? null;
-  const maxQty = variant.lowStock ?? 10;
+  const maxQty = madeToOrder ? Math.min(10, slots ?? 10) : (variant.lowStock ?? 10);
+  const needsMeasurements = !!product.acceptsMeasurements && variant.options.some((o) => o.axis === "size" && o.slug === CUSTOM_SIZE_SLUG);
+  // On a product that takes measurements, the "custom" size is the "Send my measurements" choice.
+  const optionName = (axis: string, o: { slug: string; name: string }) => (product.acceptsMeasurements && axis === "size" && o.slug === CUSTOM_SIZE_SLUG ? "Send my measurements" : o.name);
   const wa = site?.business.whatsapp;
   const url = `${siteUrl}/product/${product.slug}${product.variants.length > 1 ? `?v=${variant.id}` : ""}`;
-  const addNow = (from: HTMLElement | null, open = true) => add([{ variantId: variant.id, qty }], { from, open, value: variant.price * qty });
+  /** Adds to the bag. Returns false (and shows what to fix) when measurements are needed and not complete. */
+  const addNow = (from: HTMLElement | null, open = true) => {
+    let measurements: number[] | undefined;
+    if (needsMeasurements) {
+      const parsed = widths.map(parseWidth);
+      const firstBad = parsed.findIndex((n) => n === null);
+      if (firstBad > -1) {
+        setShowWidthErrors(true);
+        const el = document.getElementById(`measure-${firstBad}`);
+        el?.scrollIntoView({ block: "center" });
+        el?.focus({ preventScroll: true });
+        return false;
+      }
+      measurements = parsed as number[];
+      if (remember) saveMeasurements(measurements);
+    }
+    add([{ variantId: variant.id, qty, measurements }], { from, open, value: variant.price * qty });
+    return true;
+  };
 
   return (
     <div className="grid gap-7 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
@@ -198,7 +247,7 @@ export function BuyBox({ product, cities, site, siteUrl }: { product: Product; c
           return (
             <fieldset key={axis} className="mt-6">
               <legend className="mb-2 text-sm font-semibold">
-                {a.name}: <span className="font-normal text-ink-muted">{current?.name}</span>
+                {a.name}: <span className="font-normal text-ink-muted">{current && optionName(axis, current)}</span>
               </legend>
               <div className="flex flex-wrap gap-2">
                 {a.options.map((o) => {
@@ -216,7 +265,7 @@ export function BuyBox({ product, cities, site, siteUrl }: { product: Product; c
                         !ok && !on && "text-ink-muted line-through decoration-ink-muted/60",
                       )}
                     >
-                      {o.name}
+                      {optionName(axis, o)}
                       {!ok && <span className="sr-only"> (sold out)</span>}
                     </button>
                   );
@@ -226,9 +275,37 @@ export function BuyBox({ product, cities, site, siteUrl }: { product: Product; c
           );
         })}
 
+        {needsMeasurements && variant.available && !slotsFull && (
+          <MeasurementFields
+            values={widths}
+            onChange={(i, text) => {
+              setWidths((w) => w.map((x, j) => (j === i ? text : x)));
+              setPrefilled(false);
+            }}
+            showErrors={showWidthErrors}
+            remember={remember}
+            onRemember={setRemember}
+            prefilled={prefilled}
+          />
+        )}
+
         <div className="mt-6" ref={mainBtn}>
-          {variant.available ? (
+          {madeToOrder && !!product.makingDays && (
+            <p className="mb-3 text-sm font-medium">
+              Made to order. Ready to ship in {product.makingDays} {product.makingDays === 1 ? "day" : "days"}.
+            </p>
+          )}
+          {slotsFull ? (
+            <Notice tone="warning" title="Today's making slots are taken. Order tomorrow.">
+              We make a limited number of these each day. Ordering opens again tomorrow.
+            </Notice>
+          ) : variant.available ? (
             <>
+              {madeToOrder && slots !== null && slots <= 3 && (
+                <p className="mb-3 text-sm font-medium text-warning" role="status">
+                  {slots === 1 ? "1 making slot left today." : `${slots} making slots left today.`}
+                </p>
+              )}
               {variant.lowStock !== null && (
                 <p className="mb-3 text-sm font-medium text-warning" role="status">
                   Only {variant.lowStock} left.
@@ -256,8 +333,7 @@ export function BuyBox({ product, cities, site, siteUrl }: { product: Product; c
                 full
                 className="mt-3"
                 onClick={() => {
-                  addNow(null, false);
-                  router.push("/checkout");
+                  if (addNow(null, false)) router.push("/checkout");
                 }}
               >
                 Buy now
@@ -272,7 +348,7 @@ export function BuyBox({ product, cities, site, siteUrl }: { product: Product; c
             </>
           )}
           {wa && (
-            <ButtonLink href={waLink(wa, `Assalam o alaikum, I have a question about ${product.title}${variant.label ? ` (${variant.label})` : ""}: ${url}`)} variant="ghost" full className="mt-2">
+            <ButtonLink href={waLink(wa, `Assalam o alaikum, I have a question about ${product.title}${variant.label ? ` (${variant.label})` : ""}: ${url}`)} variant="ghost" full className={slotsFull ? "mt-3" : "mt-2"}>
               Ask on WhatsApp
             </ButtonLink>
           )}
@@ -293,7 +369,7 @@ export function BuyBox({ product, cities, site, siteUrl }: { product: Product; c
         </div>
       </div>
 
-      {variant.available && (
+      {variant.available && !slotsFull && (
         <div className={cx("fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white px-4 py-3 transition-transform duration-200 lg:hidden no-print", stuck ? "translate-y-0" : "translate-y-full")} aria-hidden={!stuck}>
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">

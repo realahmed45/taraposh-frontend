@@ -128,7 +128,7 @@ export const ALERT_LABEL: Record<string, string> = {
 };
 
 export const HOME_SECTION_LABEL: Record<string, string> = {
-  hero_look: "The look (top of the page)",
+  hero_look: "The banner (top of the page)",
   categories: "Shop by category",
   new_arrivals: "New arrivals",
   occasions: "Occasions",

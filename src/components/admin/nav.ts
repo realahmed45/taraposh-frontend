@@ -25,6 +25,7 @@ export const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Shop front",
     items: [
+      { href: "/admin/banner", label: "Banner", hint: "The moving picture on the home page" },
       { href: "/admin/content", label: "Content", hint: "Home page, menus, policies, FAQ" },
       { href: "/admin/coupons", label: "Coupons", hint: "Discount codes" },
       { href: "/admin/reviews", label: "Reviews", hint: "Approve what customers wrote" },

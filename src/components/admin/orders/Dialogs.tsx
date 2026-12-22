@@ -13,6 +13,10 @@ import { useAction, useLoad } from "@/lib/admin/hooks";
 import type { City, Order, StockRow } from "@/lib/admin/types";
 
 interface EditLine {
+  /** Row identity: the order item's id, or "new:<variant>" for a piece being added. */
+  key: string;
+  /** Set for pieces already on the order, so two items of one variant stay apart. */
+  itemId?: string;
   variantId: string;
   title: string;
   label: string;
@@ -25,22 +29,22 @@ interface EditLine {
 /** Change pieces before dispatch. The server corrects totals and stock. */
 export function EditItemsDialog({ order, open, onClose, onSaved }: { order: Order; open: boolean; onClose: () => void; onSaved: () => void }) {
   const [lines, setLines] = useState<EditLine[]>(() =>
-    order.items.map((i) => ({ variantId: String(i.variantId), title: i.title, label: i.variantLabel, sku: i.sku, image: i.image, unitPrice: i.unitPrice, qty: i.qty })),
+    order.items.map((i) => ({ key: String(i._id), itemId: String(i._id), variantId: String(i.variantId), title: i.title, label: i.variantLabel, sku: i.sku, image: i.image, unitPrice: i.unitPrice, qty: i.qty })),
   );
   const [picker, setPicker] = useState(false);
   const act = useAction();
 
   function add(v: StockRow) {
     setPicker(false);
-    setLines((ls) => (ls.some((l) => l.variantId === v.id) ? ls.map((l) => (l.variantId === v.id ? { ...l, qty: l.qty + 1 } : l)) : [...ls, { variantId: v.id, title: v.title, label: v.label, sku: v.sku, image: v.image, unitPrice: null, qty: 1 }]));
+    setLines((ls) => (ls.some((l) => l.variantId === v.id) ? ls.map((l, i) => (i === ls.findIndex((x) => x.variantId === v.id) ? { ...l, qty: l.qty + 1 } : l)) : [...ls, { key: `new:${v.id}`, variantId: v.id, title: v.title, label: v.label, sku: v.sku, image: v.image, unitPrice: null, qty: 1 }]));
   }
 
   async function save() {
-    const r = await act.run("save", () => call(`/admin/orders/${order._id}/items`, { method: "PUT", body: { items: lines.map((l) => ({ variantId: l.variantId, qty: l.qty })), version: order.version } }));
+    const r = await act.run("save", () => call(`/admin/orders/${order._id}/items`, { method: "PUT", body: { items: lines.map((l) => ({ variantId: l.variantId, qty: l.qty, ...(l.itemId ? { itemId: l.itemId } : {}) })), version: order.version } }));
     if (r) onSaved();
   }
 
-  const setQty = (id: string, d: number) => setLines((ls) => ls.map((l) => (l.variantId === id ? { ...l, qty: Math.max(1, Math.min(50, l.qty + d)) } : l)));
+  const setQty = (id: string, d: number) => setLines((ls) => ls.map((l) => (l.key === id ? { ...l, qty: Math.max(1, Math.min(50, l.qty + d)) } : l)));
 
   return (
     <>
@@ -65,7 +69,7 @@ export function EditItemsDialog({ order, open, onClose, onSaved }: { order: Orde
         ) : (
           <ul className="divide-y divide-line">
             {lines.map((l) => (
-              <li key={l.variantId} className="flex flex-wrap items-center gap-3 py-3">
+              <li key={l.key} className="flex flex-wrap items-center gap-3 py-3">
                 <Thumb src={l.image} size={40} />
                 <div className="min-w-0 flex-1 basis-36">
                   <p className="truncate font-semibold">{l.title}</p>
@@ -76,14 +80,14 @@ export function EditItemsDialog({ order, open, onClose, onSaved }: { order: Orde
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
-                  <Button variant="secondary" className="size-11 px-0" aria-label={`One less of ${l.title}`} disabled={l.qty <= 1} onClick={() => setQty(l.variantId, -1)}>
+                  <Button variant="secondary" className="size-11 px-0" aria-label={`One less of ${l.title}`} disabled={l.qty <= 1} onClick={() => setQty(l.key, -1)}>
                     −
                   </Button>
                   <span className="tnum w-8 text-center font-semibold">{l.qty}</span>
-                  <Button variant="secondary" className="size-11 px-0" aria-label={`One more of ${l.title}`} onClick={() => setQty(l.variantId, 1)}>
+                  <Button variant="secondary" className="size-11 px-0" aria-label={`One more of ${l.title}`} onClick={() => setQty(l.key, 1)}>
                     +
                   </Button>
-                  <Button variant="ghost" className="min-h-11 px-3 text-sm" onClick={() => setLines((ls) => ls.filter((x) => x.variantId !== l.variantId))}>
+                  <Button variant="ghost" className="min-h-11 px-3 text-sm" onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}>
                     Remove
                   </Button>
                 </div>

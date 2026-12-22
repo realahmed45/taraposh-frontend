@@ -37,6 +37,8 @@ export function ThankYou() {
     );
 
   const cod = !order || order.paymentMethod === "cod";
+  // Longest making time among made-to-order pieces. 0 = everything ships from stock.
+  const making = Math.max(0, ...(order?.items ?? []).map((i) => (i.madeToOrder ? (i.makingDays ?? 0) : 0)));
   return (
     <div className="container-page max-w-2xl pb-10 pt-6 lg:pt-12">
       <div className="on-night rounded-md bg-raat px-5 py-8 text-white md:px-10 md:py-10">
@@ -71,7 +73,7 @@ export function ThankYou() {
         )}
         <ol className="mt-6 space-y-2 border-t border-line pt-5 text-[15px] text-ink-muted">
           <li>1. {cod ? "You confirm the order." : "You pay and share the details; we check them."}</li>
-          <li>2. We pack it and hand it to the courier. You get the tracking number.</li>
+          <li>2. {making ? `We make your order (ready to ship in ${making} ${making === 1 ? "day" : "days"}), pack it` : "We pack it"} and hand it to the courier. You get the tracking number.</li>
           <li>3. {cod ? "You pay the rider in cash when it arrives." : "It arrives at your door."}</li>
         </ol>
       </div>

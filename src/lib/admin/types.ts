@@ -75,6 +75,7 @@ export interface ProductRow {
   variants: number;
   available: number;
   reserved: number;
+  fulfilment?: "in_stock" | "made_to_order";
   isDemo: boolean;
   updatedAt: string;
 }
@@ -127,6 +128,11 @@ export interface AdminProduct {
   seoDescription: string;
   priceMin: number;
   priceMax: number;
+  /** in_stock: sold from counted stock. made_to_order: made after the order, stock isn't counted. */
+  fulfilment?: "in_stock" | "made_to_order";
+  makingDays?: number | null;
+  dailyCapacity?: number | null;
+  acceptsMeasurements?: boolean;
   variants: AdminVariant[];
 }
 
@@ -147,6 +153,8 @@ export interface StockRow {
   lowStockLevel: number;
   unitCost: number;
   low: boolean;
+  /** Made after ordering: no stock is counted, and it can always be added to an order. */
+  madeToOrder?: boolean;
 }
 
 export interface OrderItem {
@@ -164,6 +172,13 @@ export interface OrderItem {
   lineTotal: number;
   packed: boolean;
   inspection: "none" | "pending" | "restocked" | "written_off";
+  /** Made after ordering: this item never touched stock. */
+  madeToOrder?: boolean;
+  makingDays?: number | null;
+  /** Karachi day (YYYY-MM-DD) the order was taken: making starts from here. */
+  makingDay?: string;
+  /** Ten widths in mm: left hand thumb to little finger, then right hand. Empty = none. */
+  measurements?: number[];
 }
 
 export interface OrderCustomer {
@@ -246,7 +261,7 @@ export interface OrderDetail {
   courierIsManual: boolean;
   events: OrderEvent[];
   messages: OrderMessage[];
-  customer: { id: string; ordersCount: number; deliveredCount: number; returnedCount: number; cancelledCount: number; blocked: boolean; notes: string } | null;
+  customer: { id: string; ordersCount: number; deliveredCount: number; returnedCount: number; cancelledCount: number; blocked: boolean; notes: string; measurements?: number[]; measurementsAt?: string | null } | null;
   links: { tel: string; whatsapp: string };
 }
 

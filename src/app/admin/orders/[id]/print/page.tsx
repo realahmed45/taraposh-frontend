@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Wordmark } from "@/components/Logo";
 import { ErrorState, Loading } from "@/components/admin/ui";
+import { ItemNotes } from "@/components/admin/orders/ItemNotes";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { cx, formatPkMobile, pkDate, rs } from "@/lib/format";
 import { useLoad } from "@/lib/admin/hooks";
@@ -122,6 +123,7 @@ function PrintDoc() {
                       {i.variantLabel ? `${i.variantLabel} · ` : ""}
                       {i.sku}
                     </span>
+                    <ItemNotes item={i} />
                   </td>
                   <td className="py-2.5 text-right">{i.qty}</td>
                   <td className="py-2.5 text-right">{rs(i.unitPrice)}</td>

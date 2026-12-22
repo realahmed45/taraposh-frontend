@@ -92,6 +92,10 @@ export function ProductEditor({ product, onSaved }: { product: AdminProduct | nu
   const [related, setRelated] = useState<Related[]>(() => (product?.relatedProductIds ?? []).map((r) => ({ id: String(r), title: "", image: "" })));
   const [visibility, setVisibility] = useState<Visibility>(() => (product && product.status !== "archived" ? product.status : "draft"));
   const [publishAt, setPublishAt] = useState(() => isoToPkLocal(product?.publishAt));
+  const [madeToOrder, setMadeToOrder] = useState(() => product?.fulfilment === "made_to_order");
+  const [makingDays, setMakingDays] = useState(() => (product?.makingDays ? String(product.makingDays) : ""));
+  const [dailyCapacity, setDailyCapacity] = useState(() => (product?.dailyCapacity ? String(product.dailyCapacity) : ""));
+  const [acceptsMeasurements, setAcceptsMeasurements] = useState(() => !!product?.acceptsMeasurements);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -147,6 +151,14 @@ export function ProductEditor({ product, onSaved }: { product: AdminProduct | nu
         }
       }
     });
+    if (madeToOrder) {
+      const d = toInt(makingDays);
+      if (d === null || d < 1 || d > 120) e.makingDays = "How many days until it is ready to ship: a whole number from 1 to 120.";
+      if (dailyCapacity.trim()) {
+        const c = toInt(dailyCapacity);
+        if (c === null || c < 1 || c > 1000) e.dailyCapacity = "A whole number, 1 or more. Leave it empty for no limit.";
+      }
+    }
     if (status === "scheduled") {
       const iso = pkLocalToIso(publishAt);
       if (!iso) e.publishAt = "Choose the day and time to publish.";
@@ -179,6 +191,10 @@ export function ProductEditor({ product, onSaved }: { product: AdminProduct | nu
       seoTitle: text.seoTitle,
       seoDescription: text.seoDescription,
       images: images.map(imgBody),
+      fulfilment: madeToOrder ? "made_to_order" : "in_stock",
+      makingDays: madeToOrder ? toInt(makingDays) : null,
+      dailyCapacity: madeToOrder && dailyCapacity.trim() ? toInt(dailyCapacity) : null,
+      acceptsMeasurements,
       variants: variants.map((v) => {
         const out: Record<string, unknown> = {
           sku: v.sku.trim().toUpperCase(),
@@ -191,7 +207,7 @@ export function ProductEditor({ product, onSaved }: { product: AdminProduct | nu
         if (v._id) out._id = v._id;
         if (v.label.trim()) out.label = v.label.trim();
         if (v.lowStockLevel.trim()) out.lowStockLevel = toInt(v.lowStockLevel) ?? 0;
-        if (!v._id && v.initialStock.trim()) out.initialStock = toInt(v.initialStock) ?? 0;
+        if (!madeToOrder && !v._id && v.initialStock.trim()) out.initialStock = toInt(v.initialStock) ?? 0;
         return out;
       }),
     };
@@ -326,8 +342,42 @@ export function ProductEditor({ product, onSaved }: { product: AdminProduct | nu
         )}
       </Card>
 
+      <Card title="Stock or made to order">
+        <fieldset>
+          <legend className="sr-only">How this piece is sold</legend>
+          <div className="space-y-1">
+            {(
+              [
+                { on: false, label: "In stock", hint: "You count the pieces you have. It shows as sold out when they run out." },
+                { on: true, label: "Made to order", hint: "You make it after the order comes in. It never shows as sold out, and stock isn't counted." },
+              ] as { on: boolean; label: string; hint: string }[]
+            ).map((o) => (
+              <label key={o.label} className="flex min-h-12 cursor-pointer items-start gap-3 rounded-md px-1 py-2">
+                <input type="radio" name="fulfilment" checked={madeToOrder === o.on} onChange={() => setMadeToOrder(o.on)} className="mt-1 size-5 shrink-0 accent-raat" />
+                <span>
+                  <span className="block font-semibold">{o.label}</span>
+                  <span className="block text-sm text-ink-muted">{o.hint}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {madeToOrder && (
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <Input label="Making time (days)" inputMode="numeric" className="tnum" value={makingDays} onChange={(e) => setMakingDays(e.target.value)} error={err("makingDays")} hint={'Shoppers see "Ready to ship in this many days".'} />
+            <Input label="Most you can make in a day" optional inputMode="numeric" className="tnum" value={dailyCapacity} onChange={(e) => setDailyCapacity(e.target.value)} error={err("dailyCapacity")} hint="When a day's orders reach this number, the shop asks people to order tomorrow. Empty = no limit." />
+          </div>
+        )}
+        <div className="mt-4 border-t border-line pt-3">
+          <Check label="Let customers send their measurements" checked={acceptsMeasurements} onChange={setAcceptsMeasurements} />
+          <p className="text-sm text-ink-muted">
+            Works with the size option &quot;Custom fit&quot;: add a variant with that size. In the shop it is shown as &quot;Send my measurements&quot; and asks for ten widths in millimetres (left hand thumb to little finger, then right hand). You see them on the order, the packing slip and your email.
+          </p>
+        </div>
+      </Card>
+
       <Card title="Variants and prices">
-        <VariantsEditor variants={variants} setVariants={(fn) => setVariants(fn)} errors={errors} attributes={attrList} />
+        <VariantsEditor variants={variants} setVariants={(fn) => setVariants(fn)} errors={errors} attributes={attrList} madeToOrder={madeToOrder} />
       </Card>
 
       <Card title="Categories">

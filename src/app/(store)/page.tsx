@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Monogram, Star, WordmarkFull } from "@/components/Logo";
+import { Star, WordmarkFull } from "@/components/Logo";
 import { Picture } from "@/components/Picture";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/store/Constellation";
-import { AddWholeLook, LookFrame } from "@/components/store/HeroLook";
+import { HomeBanner } from "@/components/store/HomeBanner";
 import { ProductCard } from "@/components/store/ProductCard";
 import { apiGet, SITE_URL } from "@/lib/api";
+import { EMPTY_BANNER } from "@/lib/banner";
+import type { Banner } from "@/lib/banner";
 import { rs } from "@/lib/format";
-import type { Look, ProductCard as Card, Site } from "@/lib/types";
+import type { ProductCard as Card, Site } from "@/lib/types";
 
 export const revalidate = 60;
 
@@ -21,7 +23,6 @@ interface Section {
   type: string;
   title: string;
   subtitle: string;
-  look?: Look | null;
   categories?: { name: string; slug: string; image: { url: string; alt?: string } | null }[];
   products?: Card[];
   occasions?: { name: string; slug: string; image: { url: string; alt?: string } | null }[];
@@ -43,41 +44,6 @@ function Heading({ title, subtitle, href, linkLabel }: { title: string; subtitle
         </Link>
       )}
     </div>
-  );
-}
-
-function Hero({ look }: { look: Look | null | undefined }) {
-  return (
-    <section className="on-night bg-raat text-white" aria-label="This season's look">
-      <div className="mx-auto grid max-w-[1440px] lg:grid-cols-[minmax(0,auto)_1fr] lg:items-stretch">
-        {look?.image ? (
-          <LookFrame look={look} priority sizes="(min-width: 1024px) 46vw, 100vw" className="w-full lg:h-[calc(100dvh-64px)] lg:max-h-[860px] lg:min-h-[560px] lg:w-auto" />
-        ) : (
-          <div className="grid aspect-[4/5] w-full place-items-center bg-white/5 lg:h-[calc(100dvh-64px)] lg:max-h-[860px] lg:w-auto">
-            <p className="px-6 text-center text-sm text-white/60">The season&apos;s photograph will appear here.</p>
-          </div>
-        )}
-        <div className="flex flex-col justify-center px-5 pb-12 pt-9 md:px-10 lg:px-16 lg:py-16">
-          <Monogram size={72} className="text-white" />
-          <h1 className="mt-5 text-[44px] leading-[1.04] sm:text-6xl lg:text-[76px]">
-            Ten stars.
-            <br />
-            Yours to wear.
-          </h1>
-          <p className="mt-5 max-w-md text-[17px] text-white/75">
-            Ten nails, ten stars. Hand-designed press-on sets, ready to wear or made to your idea.
-            {look?.points.length ? " Tap a point of light to see the piece." : ""}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            {look && <AddWholeLook look={look} />}
-            <ButtonLink href="/shop" variant="ghost" size="lg" className="!text-white underline underline-offset-4 hover:!bg-white/10">
-              Shop everything
-            </ButtonLink>
-          </div>
-          {look?.isDemo && <p className="mt-6 text-xs text-white/50">Demo look with placeholder photographs.</p>}
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -111,7 +77,11 @@ function Products({ products }: { products: Card[] }) {
 }
 
 export default async function Home() {
-  const [{ data: home }, { data: site }] = await Promise.all([apiGet<{ sections: Section[] }>("/home", { revalidate: 60, tags: ["home"] }), apiGet<Site>("/site", { revalidate: 60, tags: ["site"] })]);
+  const [{ data: home }, { data: site }, { data: banner }] = await Promise.all([
+    apiGet<{ sections: Section[] }>("/home", { revalidate: 60, tags: ["home"] }),
+    apiGet<Site>("/site", { revalidate: 60, tags: ["site"] }),
+    apiGet<Banner>("/banner", { revalidate: 60, tags: ["home"] }),
+  ]);
 
   if (!home) {
     return (
@@ -135,7 +105,8 @@ export default async function Home() {
       {home.sections.map((s) => {
         switch (s.type) {
           case "hero_look":
-            return <Hero key={s.id} look={s.look} />;
+            // The banner draws its own placeholder until photographs are published.
+            return <HomeBanner key={s.id} banner={banner ?? EMPTY_BANNER} />;
           case "categories":
             return s.categories?.length ? (
               <section key={s.id} className="container-page pt-14 lg:pt-24">

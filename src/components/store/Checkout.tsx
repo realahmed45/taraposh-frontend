@@ -11,7 +11,7 @@ import { cx, newId, normalizePkMobile, rs } from "@/lib/format";
 import { metaIds, readAttribution, track } from "@/lib/tracking";
 import type { City, Quote, Site } from "@/lib/types";
 import { useBag } from "./Bag";
-import { CouponBox, QuoteLoading, Totals } from "./BagContents";
+import { CouponBox, LineNotes, QuoteLoading, Totals, lineProblem } from "./BagContents";
 import { CityPicker } from "./CityPicker";
 import { EmptyState } from "./Constellation";
 
@@ -37,7 +37,7 @@ export interface PlacedOrder {
   total: number;
   paymentMethod: Method;
   purchaseEventId: string;
-  items: { variantId: string; qty: number; unitPrice: number; title: string }[];
+  items: { variantId: string; qty: number; unitPrice: number; title: string; madeToOrder?: boolean; makingDays?: number | null }[];
 }
 
 export function Checkout({ cities: savedCities, site }: { cities: City[]; site: Site | null }) {
@@ -296,14 +296,15 @@ export function Checkout({ cities: savedCities, site }: { cities: City[]; site: 
               <>
                 <ul className="divide-y divide-line">
                   {quote.lines.map((l) => (
-                    <li key={l.variantId} className="flex gap-3 py-3">
+                    <li key={l.key} className="flex gap-3 py-3">
                       <span className="relative block h-16 w-13 shrink-0 overflow-hidden rounded-sm bg-chaandi">{l.image && <Picture src={l.image} alt="" sizes="52px" />}</span>
                       <span className="min-w-0 flex-1">
                         <span className="line-clamp-2 text-sm font-medium leading-snug">{l.title}</span>
                         <span className="tnum block text-sm text-ink-muted">
                           {l.variantLabel ? `${l.variantLabel} · ` : ""}Qty {l.qty}
                         </span>
-                        {l.problem && <span className="block text-sm text-error">{l.problem === "not_enough" ? `Only ${l.available} left.` : "No longer available."}</span>}
+                        <LineNotes l={l} />
+                        {l.problem && <span className="block text-sm text-error">{lineProblem(l)}</span>}
                       </span>
                       <span className="tnum shrink-0 text-sm font-medium">{rs(l.lineTotal)}</span>
                     </li>

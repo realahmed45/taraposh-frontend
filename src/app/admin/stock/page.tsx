@@ -62,7 +62,7 @@ function StockScreen() {
   }
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
-  const { data, loading, error, reload, setData } = useLoad<{ variants: StockRow[] }>(`/admin/catalog/stock${qs({ q: urlQ, low: low ? "1" : "" })}`);
+  const { data, loading, error, reload, setData } = useLoad<{ variants: StockRow[] }>(`/admin/catalog/stock${qs({ q: urlQ, low: low ? "1" : "", stocked: "1" })}`);
   const rows = data?.variants ?? [];
 
   const [receive, setReceive] = useState<StockRow | null>(null);
