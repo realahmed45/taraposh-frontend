@@ -42,7 +42,7 @@ export function TrackForm() {
         onSubmit={async (e) => {
           e.preventDefault();
           const next: typeof errors = {};
-          if (!/^(TP)?-?[A-Z0-9]{6}$/i.test(number.trim().replace(/\s/g, ""))) next.number = "Order numbers look like TP-7K4M2Q.";
+          if (!/^(DS)?-?[A-Z0-9]{6}$/i.test(number.trim().replace(/\s/g, ""))) next.number = "Order numbers look like DS-7K4M2Q.";
           if (!normalizePkMobile(phone)) next.phone = "Enter a Pakistani mobile number, like 0300 1234567.";
           setErrors(next);
           setErr(null);
@@ -58,7 +58,7 @@ export function TrackForm() {
         }}
       >
         {err && <Notice tone="error" title={err} />}
-        <Input label="Order number" placeholder="TP-7K4M2Q" autoCapitalize="characters" autoComplete="off" value={number} onChange={(e) => setNumber(e.target.value)} error={errors.number} />
+        <Input label="Order number" placeholder="DS-7K4M2Q" autoCapitalize="characters" autoComplete="off" value={number} onChange={(e) => setNumber(e.target.value)} error={errors.number} />
         <Input label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" placeholder="0300 1234567" value={phone} onChange={(e) => setPhone(e.target.value)} error={errors.phone} />
         <Button type="submit" full size="lg" loading={busy} loadingText="Looking…">
           Find my order

@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { chromium } from "@playwright/test";
 
 const base = process.env.E2E_BASE_URL ?? "http://localhost:3000";
-const email = process.env.E2E_ADMIN_EMAIL ?? "owner@taraposh.test";
+const email = process.env.E2E_ADMIN_EMAIL ?? "owner@dassitare.test";
 const password = process.env.E2E_ADMIN_PASSWORD;
 if (!password) throw new Error("Set E2E_ADMIN_PASSWORD to the admin password of your local test owner.");
 const secretFile = "e2e/.dev-totp-secret";

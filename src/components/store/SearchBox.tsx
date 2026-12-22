@@ -74,7 +74,7 @@ export function SearchBox({ open, onClose }: { open: boolean; onClose: () => voi
         }}
       >
         <label htmlFor="site-search" className="sr-only">
-          Search for jewellery
+          Search the shop
         </label>
         <div className="relative">
           <input

@@ -82,7 +82,7 @@ function StockScreen() {
     <>
       <PageHeader title="Stock" sub="Type the new count and save. Every change is kept in the history." />
       <div className="mb-4 space-y-1">
-        <Input label="Search by name or SKU" type="search" value={q} onChange={(e) => { setQ(e.target.value); go(e.target.value, low, 350); }} placeholder="e.g. jhumka or TP-" autoComplete="off" enterKeyHint="search" />
+        <Input label="Search by name or SKU" type="search" value={q} onChange={(e) => { setQ(e.target.value); go(e.target.value, low, 350); }} placeholder="e.g. jhumka or DS-" autoComplete="off" enterKeyHint="search" />
         <Check label="Low stock only" checked={low} onChange={(v) => go(q, v)} />
       </div>
 

@@ -41,7 +41,7 @@ const POLL_MS = 30_000;
 
 /**
  * The backup order notification. The server saves a notice with every new order,
- * even when email and Telegram fail; this checks for them every 30 seconds and
+ * even when the alert email fails; this checks for them every 30 seconds and
  * whenever the window comes back into view, and raises a banner for a new order.
  */
 export function NoticesProvider({ children }: { children: ReactNode }) {
@@ -217,7 +217,7 @@ export function NoticesBell({ className }: { className?: string }) {
               Loading notices…
             </p>
           ) : items.length === 0 ? (
-            <p className="py-6 text-center text-ink-muted">Every new order leaves a notice here, even if the email or Telegram alert fails.</p>
+            <p className="py-6 text-center text-ink-muted">Every new order leaves a notice here, even if the email alert fails.</p>
           ) : (
             <ul className="-mx-5 divide-y divide-line border-y border-line">
               {items.map((n) => (

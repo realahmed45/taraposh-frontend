@@ -225,7 +225,7 @@ export interface OrderEvent {
 export interface OrderMessage {
   id: string;
   audience: "customer" | "owner";
-  channel: "email" | "whatsapp" | "telegram";
+  channel: "email" | "whatsapp";
   template: string;
   to: string;
   subject: string;
@@ -296,7 +296,7 @@ export interface Settings {
   delivery: { defaultFee: number; freeDeliveryThreshold: number; defaultEtaMinDays: number; defaultEtaMaxDays: number; courierCostPerParcel: number; returnCostPerParcel: number };
   payments: { codEnabled: boolean; codMaxOrder: number; advanceDiscountPercent: number; accounts: PaymentAccount[] };
   messaging: { reminder1Hours: number; reminder2Hours: number; autoCancelHours: number; quietStartHour: number; quietEndHour: number; reviewRequestDays: number; dailySummaryHour: number; textOverrides: Record<string, string> };
-  alerts: { emails: string[]; telegramChatIds: string[]; enabled: Record<string, boolean> };
+  alerts: { emails: string[]; enabled: Record<string, boolean> };
   exchange: { windowDays: number };
   announcement: { text: string; link: string; active: boolean };
   homeSections: HomeSection[];

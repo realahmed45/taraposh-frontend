@@ -11,7 +11,7 @@ import { cx, pkDate } from "@/lib/format";
 interface OutboxMessage {
   id: string;
   audience: "customer" | "owner";
-  channel: "email" | "whatsapp" | "telegram";
+  channel: "email" | "whatsapp";
   template: string;
   to: string;
   subject: string;
@@ -37,12 +37,11 @@ interface OutboxData {
   scheduled: ScheduledJob[];
 }
 
-type Channel = "all" | "email" | "whatsapp" | "telegram";
+type Channel = "all" | "email" | "whatsapp";
 const CHANNELS: { value: Channel; label: string }[] = [
   { value: "all", label: "All" },
   { value: "email", label: "Email" },
   { value: "whatsapp", label: "WhatsApp" },
-  { value: "telegram", label: "Telegram" },
 ];
 
 function words(s: string) {
@@ -119,7 +118,7 @@ function OutboxInner({ backend }: { backend: string }) {
       return r.ran === 0 ? "Nothing was waiting to run" : `Ran ${r.ran} job${r.ran === 1 ? "" : "s"}, including scheduled reminders`;
     });
 
-  const failNext = (ch: "email" | "whatsapp" | "telegram") =>
+  const failNext = (ch: "email" | "whatsapp") =>
     act(`fail:${ch}`, async () => {
       await call("/dev/fail-next", { method: "POST", body: { channel: ch, times: 1 } });
       return `The next ${ch === "email" ? "email" : `${words(ch)} message`} will fail`;
@@ -154,9 +153,6 @@ function OutboxInner({ backend }: { backend: string }) {
           </Button>
           <Button variant="secondary" loading={busy === "fail:whatsapp"} disabled={!!busy} onClick={() => void failNext("whatsapp")}>
             Make the next WhatsApp fail
-          </Button>
-          <Button variant="secondary" loading={busy === "fail:telegram"} disabled={!!busy} onClick={() => void failNext("telegram")}>
-            Make the next Telegram fail
           </Button>
           <Button variant="ghost" loading={refreshing} loadingText="Refreshing…" onClick={reload}>
             Refresh

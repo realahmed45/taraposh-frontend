@@ -4,11 +4,11 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import tokens from "@/styles/brand-tokens.json";
 
 export const metadata: Metadata = {
-  title: { default: "Admin", template: "%s | Taraposh admin" },
-  description: "Taraposh admin",
+  title: { default: "Admin", template: "%s | Das Sitare admin" },
+  description: "Das Sitare admin",
   robots: { index: false, follow: false, nocache: true },
   manifest: "/admin/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Taraposh admin", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Das Sitare admin", statusBarStyle: "default" },
   openGraph: null,
 };
 

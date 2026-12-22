@@ -16,7 +16,7 @@ export interface Attribution {
   at?: number;
 }
 
-const KEY = "tp_attr";
+const KEY = "ds_attr";
 const WEEK = 7 * 86400_000;
 
 export function captureAttribution() {
@@ -100,7 +100,7 @@ export function track(eventName: ServerEvent, data: { value?: number; contentIds
 /** Purchase: the server already sent its copy when the order was saved. Refreshing must not send again. */
 export function trackPurchaseOnce(eventId: string, value: number, contentIds: string[]) {
   try {
-    const k = `tp_purchase_${eventId}`;
+    const k = `ds_purchase_${eventId}`;
     if (localStorage.getItem(k)) return;
     localStorage.setItem(k, "1");
     window.fbq?.("track", "Purchase", { currency: "PKR", value, content_ids: contentIds, content_type: "product" }, { eventID: eventId });

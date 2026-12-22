@@ -7,8 +7,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const q = await searchParams;
   const filtered = Object.keys(q).some((k) => !k.startsWith("utm_") && k !== "fbclid");
   return {
-    title: "Shop all jewellery",
-    description: "Earrings, necklaces, bangles, rings and sets. Artificial jewellery delivered across Pakistan with cash on delivery.",
+    title: "Shop everything",
+    description: "Every Das Sitare piece in one place. Delivered across Pakistan.",
     alternates: { canonical: "/shop" },
     robots: filtered ? { index: false, follow: true } : undefined,
   };

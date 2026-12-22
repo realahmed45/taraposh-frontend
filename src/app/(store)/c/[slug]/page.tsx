@@ -14,7 +14,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const filtered = Object.keys(sp).some((k) => !k.startsWith("utm_") && k !== "fbclid");
   return {
     title: c.seoTitle || c.name,
-    description: c.seoDescription || c.description || `${c.name} by Taraposh. Artificial jewellery delivered across Pakistan with cash on delivery.`,
+    description: c.seoDescription || c.description || `${c.name} by Das Sitare. Delivered across Pakistan.`,
     alternates: { canonical: `/c/${c.slug}` },
     robots: filtered ? { index: false, follow: true } : undefined,
   };

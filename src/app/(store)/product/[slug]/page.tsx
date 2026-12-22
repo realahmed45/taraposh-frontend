@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { data: p } = await load(slug);
   if (!p) return { title: "Not found", robots: { index: false } };
-  const desc = p.seoDescription || p.description.replace(/\s+/g, " ").slice(0, 155) || `${p.title}. Artificial jewellery by Taraposh, delivered across Pakistan.`;
+  const desc = p.seoDescription || p.description.replace(/\s+/g, " ").slice(0, 155) || `${p.title}. By Das Sitare, delivered across Pakistan.`;
   return {
     title: p.seoTitle || p.title,
     description: desc,
@@ -63,7 +63,7 @@ export default async function ProductPage({ params }: Props) {
     description: p.description.slice(0, 5000),
     image: p.images.map((i) => i.url),
     sku: p.variants[0]?.sku,
-    brand: { "@type": "Brand", name: site?.business.name ?? "Taraposh" },
+    brand: { "@type": "Brand", name: site?.business.name ?? "Das Sitare" },
     category: p.categories[0]?.name,
     ...(p.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating.average, reviewCount: p.rating.count } } : {}),
     offers: p.variants.map((v) => ({

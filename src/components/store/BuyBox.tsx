@@ -69,7 +69,7 @@ function DeliveryEstimate({ cities, site, price }: { cities: City[]; site: Site 
   const [cityId, setCityId] = useState("");
   useEffect(() => {
     try {
-      setCityId(localStorage.getItem("tp_city") ?? "");
+      setCityId(localStorage.getItem("ds_city") ?? "");
     } catch {
       /* ignore */
     }
@@ -85,7 +85,7 @@ function DeliveryEstimate({ cities, site, price }: { cities: City[]; site: Site 
         onChange={(e) => {
           setCityId(e.target.value);
           try {
-            localStorage.setItem("tp_city", e.target.value);
+            localStorage.setItem("ds_city", e.target.value);
           } catch {
             /* ignore */
           }
@@ -192,7 +192,6 @@ export function BuyBox({ product, cities, site, siteUrl }: { product: Product; c
             </span>
           )}
         </p>
-        <p className="mt-1 text-sm text-ink-muted">Artificial jewellery. Not gold, silver or real stones.</p>
 
         {axes.map(([axis, a]) => {
           const current = variant.options.find((o) => o.axis === axis);

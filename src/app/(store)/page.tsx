@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Star, WordmarkUrdu } from "@/components/Logo";
+import { Monogram, Star, WordmarkFull } from "@/components/Logo";
 import { Picture } from "@/components/Picture";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/store/Constellation";
@@ -58,14 +58,14 @@ function Hero({ look }: { look: Look | null | undefined }) {
           </div>
         )}
         <div className="flex flex-col justify-center px-5 pb-12 pt-9 md:px-10 lg:px-16 lg:py-16">
-          <WordmarkUrdu height={48} className="text-sona" />
+          <Monogram size={72} className="text-white" />
           <h1 className="mt-5 text-[44px] leading-[1.04] sm:text-6xl lg:text-[76px]">
-            Dressed
+            Ten stars.
             <br />
-            in stars
+            Yours to wear.
           </h1>
           <p className="mt-5 max-w-md text-[17px] text-white/75">
-            Every piece is a star. Put a few together and you have a constellation of your own.
+            Ten nails, ten stars. Hand-designed press-on sets, ready to wear or made to your idea.
             {look?.points.length ? " Tap a point of light to see the piece." : ""}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -124,7 +124,7 @@ export default async function Home() {
   const orgLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: site?.business.name ?? "Taraposh",
+    name: site?.business.name ?? "Das Sitare",
     url: SITE_URL,
     logo: `${SITE_URL}/icons/icon-512.png`,
   };
@@ -189,17 +189,17 @@ export default async function Home() {
               <section key={s.id} className="container-page pt-16 lg:pt-28">
                 <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-20">
                   <div className="flex items-center gap-5 lg:justify-end">
-                    <WordmarkUrdu height={84} className="text-raat" />
+                    <WordmarkFull height={130} className="text-raat" />
                   </div>
                   <div>
-                    <h2 className="text-[32px] lg:text-5xl">{s.title || "Dressed in stars"}</h2>
+                    <h2 className="text-[32px] lg:text-5xl">{s.title || "Ten stars"}</h2>
                     <p className="mt-4 max-w-xl text-[17px] text-ink-muted">
                       <span lang="ur" className="!leading-none text-ink">
-                        تاراپوش
+                        دس
                       </span>{" "}
-                      means dressed in stars. We make artificial jewellery for the days you want a little light on you: an ordinary Tuesday, Eid morning, a cousin&apos;s mehndi.
+                      Sitare means ten stars: ten nails, each one a small night sky. We design press-on sets for the days you want a little light on your hands.
                     </p>
-                    <p className="mt-3 max-w-xl text-[17px] text-ink-muted">Each piece is photographed as it is and described plainly, so what arrives is what you saw.</p>
+                    <p className="mt-3 max-w-xl text-[17px] text-ink-muted">Each set is photographed as it is and described plainly, so what arrives is what you saw.</p>
                     <Link href="/p/about" className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4 hover:text-rani">
                       Our story
                     </Link>

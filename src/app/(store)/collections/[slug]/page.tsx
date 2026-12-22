@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { res } = await loadListing({ collection: slug }, {});
   const c = res.data?.collection;
   if (!c) return { title: "Not found" };
-  return { title: c.name, description: c.description || `${c.name}: a Taraposh collection.`, alternates: { canonical: `/collections/${c.slug}` } };
+  return { title: c.name, description: c.description || `${c.name}: a Das Sitare collection.`, alternates: { canonical: `/collections/${c.slug}` } };
 }
 
 export default async function CollectionPage({ params, searchParams }: Props) {

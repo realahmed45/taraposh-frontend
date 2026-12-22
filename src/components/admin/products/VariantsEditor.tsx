@@ -129,7 +129,7 @@ export function VariantsEditor({
 
 function Generator({ axes, room, onClose, onAdd }: { axes: Attribute[]; room: number; onClose: () => void; onAdd: (list: Generated[]) => number }) {
   const [picked, setPicked] = useState<Record<string, string[]>>({});
-  const [prefix, setPrefix] = useState("TP");
+  const [prefix, setPrefix] = useState("DS");
   const [price, setPrice] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -146,7 +146,7 @@ function Generator({ axes, room, onClose, onAdd }: { axes: Attribute[]; room: nu
     if (!/^[A-Za-z0-9_-]{0,20}$/.test(prefix.trim())) return setError("The SKU start can use letters, numbers, - and _ only.");
     setBusy(true);
     try {
-      const r = await call<{ variants: Generated[] }>("/admin/catalog/products/variants/generate", { method: "POST", body: { axes: picked, skuPrefix: prefix.trim() || "TP", price: p } });
+      const r = await call<{ variants: Generated[] }>("/admin/catalog/products/variants/generate", { method: "POST", body: { axes: picked, skuPrefix: prefix.trim() || "DS", price: p } });
       const added = onAdd(r.variants);
       if (!added) setError("All of those variants are already on this piece.");
       else onClose();

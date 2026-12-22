@@ -128,7 +128,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
           {/* Sidebar: wide screens */}
           <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-white lg:flex">
-            <Link href="/admin" className="flex h-16 shrink-0 items-center gap-2 border-b border-line px-5 text-raat" aria-label="Taraposh admin home">
+            <Link href="/admin" className="flex h-16 shrink-0 items-center gap-2 border-b border-line px-5 text-raat" aria-label="Das Sitare admin home">
               <Wordmark height={18} />
               <span className="rounded-full bg-chaandi px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Admin</span>
             </Link>
@@ -177,7 +177,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
           {/* Top bar: phones */}
           <header className="no-print sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-white px-4 lg:hidden">
-            <Link href="/admin" className="flex min-h-11 items-center gap-2 text-raat" aria-label="Taraposh admin home">
+            <Link href="/admin" className="flex min-h-11 items-center gap-2 text-raat" aria-label="Das Sitare admin home">
               <Star size={18} className="text-sona" />
               <Wordmark height={15} />
             </Link>

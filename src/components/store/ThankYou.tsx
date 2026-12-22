@@ -15,7 +15,7 @@ export function ThankYou() {
 
   useEffect(() => {
     try {
-      const o = JSON.parse(sessionStorage.getItem("tp_last_order") ?? "null") as PlacedOrder | null;
+      const o = JSON.parse(sessionStorage.getItem("ds_last_order") ?? "null") as PlacedOrder | null;
       if (o && (!token || o.orderToken === token)) {
         setOrder(o);
         // Sent once per order, however many times this page is refreshed.

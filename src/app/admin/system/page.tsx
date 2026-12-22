@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input, Notice } from "@/components/ui/Field";
@@ -69,7 +68,6 @@ interface AuditEntry {
 const INTEGRATION_LABEL: Record<string, string> = {
   email: "Email",
   whatsapp: "WhatsApp",
-  telegram: "Telegram alerts",
   storage: "Photo storage",
   backup: "Backups",
   metaCapi: "Meta Conversions API",
@@ -93,7 +91,6 @@ export default function SystemPage() {
   const [dismiss, setDismiss] = useState<FailedJob | null>(null);
   const [testTo, setTestTo] = useState("");
   const [testEmails, setTestEmails] = useState<TestEmails | null>(null);
-  const [testAlert, setTestAlert] = useState<{ chat: string; ok: boolean; error?: string }[] | null>(null);
   const [inlineError, setInlineError] = useState<{ where: string; message: string } | null>(null);
 
   async function go<R>(name: string, where: string, fn: () => Promise<R>): Promise<R | undefined> {
@@ -170,15 +167,6 @@ export default function SystemPage() {
       reload();
     }
   }
-  async function sendTestAlert() {
-    const r = await go("alert", "alert", () => call<{ results: { chat: string; ok: boolean; error?: string }[] }>("/admin/system/test-telegram", { method: "POST" }));
-    if (r) {
-      setTestAlert(r.results);
-      const bad = r.results.filter((x) => !x.ok).length;
-      toast(bad ? `${bad} chat${bad === 1 ? "" : "s"} did not get the alert` : "Test alert sent", bad ? "error" : "success");
-    }
-  }
-
   const errAt = (where: string) => (inlineError?.where === where ? <Notice tone="error" className="mb-3">{inlineError.message}</Notice> : null);
 
   if (!data) {
@@ -411,69 +399,40 @@ export default function SystemPage() {
           <p className="mt-3 text-sm text-ink-muted">Restoring a backup is done on the server with the restore command in the runbook, so it can never happen by a stray tap.</p>
         </Card>
 
-        <div className="grid gap-5 lg:grid-cols-2">
-          <Card title="Send test emails">
-            {errAt("emails")}
-            <p className="mb-3 text-sm text-ink-muted">Sends one of every email, to customers and to you, so you can read them all in a real inbox.</p>
-            <form
-              className="space-y-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void sendTestEmails();
-              }}
-            >
-              <Input label="Send to" optional type="email" value={testTo} onChange={(e) => setTestTo(e.target.value)} placeholder={me.email} hint="Leave empty to use your own email." />
-              <Button type="submit" variant="secondary" loading={act.busy === "emails"} loadingText="Sending…">
-                Send test emails
-              </Button>
-            </form>
-            {testEmails && (
-              <div className="mt-4">
-                <p className="text-sm font-semibold">
-                  {testEmails.sent} sent, {testEmails.failed} failed, to {testEmails.to} through {testEmails.provider}
-                </p>
-                <ul className="mt-2 divide-y divide-line">
-                  {testEmails.results.map((r, i) => (
-                    <li key={`${r.template}-${i}`} className="flex items-start justify-between gap-3 py-1.5 text-sm">
-                      <span className="min-w-0 break-words">
-                        {humanize(r.template)}
-                        {r.error && <span className="block text-error">{r.error}</span>}
-                      </span>
-                      <Badge tone={r.ok ? "success" : "error"}>{r.ok ? "Sent" : "Failed"}</Badge>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </Card>
-
-          <Card title="Send a test alert">
-            {errAt("alert")}
-            <p className="mb-3 text-sm text-ink-muted">
-              Sends a short Telegram message to every chat ID in{" "}
-              <Link href="/admin/settings?tab=alerts" className="font-semibold text-raat underline underline-offset-2">
-                Settings, Alerts
-              </Link>
-              .
-            </p>
-            <Button variant="secondary" loading={act.busy === "alert"} loadingText="Sending…" onClick={() => void sendTestAlert()}>
-              Send test alert
+        <Card title="Send test emails">
+          {errAt("emails")}
+          <p className="mb-3 text-sm text-ink-muted">Sends one of every email, to customers and to you, so you can read them all in a real inbox.</p>
+          <form
+            className="space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void sendTestEmails();
+            }}
+          >
+            <Input label="Send to" optional type="email" value={testTo} onChange={(e) => setTestTo(e.target.value)} placeholder={me.email} hint="Leave empty to use your own email." />
+            <Button type="submit" variant="secondary" loading={act.busy === "emails"} loadingText="Sending…">
+              Send test emails
             </Button>
-            {testAlert && (
-              <ul className="mt-4 divide-y divide-line">
-                {testAlert.map((r) => (
-                  <li key={r.chat} className="flex items-start justify-between gap-3 py-1.5 text-sm">
-                    <span className="tnum min-w-0 break-words">
-                      Chat {r.chat}
+          </form>
+          {testEmails && (
+            <div className="mt-4">
+              <p className="text-sm font-semibold">
+                {testEmails.sent} sent, {testEmails.failed} failed, to {testEmails.to} through {testEmails.provider}
+              </p>
+              <ul className="mt-2 divide-y divide-line">
+                {testEmails.results.map((r, i) => (
+                  <li key={`${r.template}-${i}`} className="flex items-start justify-between gap-3 py-1.5 text-sm">
+                    <span className="min-w-0 break-words">
+                      {humanize(r.template)}
                       {r.error && <span className="block text-error">{r.error}</span>}
                     </span>
                     <Badge tone={r.ok ? "success" : "error"}>{r.ok ? "Sent" : "Failed"}</Badge>
                   </li>
                 ))}
               </ul>
-            )}
-          </Card>
-        </div>
+            </div>
+          )}
+        </Card>
 
         {me.role === "owner" && <AuditLog />}
       </div>

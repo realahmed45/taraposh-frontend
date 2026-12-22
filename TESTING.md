@@ -39,4 +39,4 @@ Do this on the staging site, on a real mid-range Android phone on mobile data. T
 
 ## Messages
 - [ ] System → Send test emails; open several in Gmail on the phone, in light and dark mode.
-- [ ] System → Send test alert arrives on Telegram.
+- [ ] Place an order: the owner alert email arrives, and the bell in admin shows the new-order notice.

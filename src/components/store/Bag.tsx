@@ -32,8 +32,8 @@ interface BagState {
 }
 
 const Ctx = createContext<BagState | null>(null);
-const KEY = "tp_bag_v1";
-const COUPON_KEY = "tp_coupon";
+const KEY = "ds_bag_v1";
+const COUPON_KEY = "ds_coupon";
 const MAX_QTY = 20;
 
 export function useBag() {

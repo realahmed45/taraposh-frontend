@@ -14,10 +14,10 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Taraposh: artificial jewellery, dressed in stars", template: "%s | Taraposh" },
-  description: "Artificial jewellery for everyday, Eid, mehndi and barat. Delivered across Pakistan with cash on delivery.",
-  applicationName: "Taraposh",
-  openGraph: { type: "website", siteName: "Taraposh", locale: "en_PK", images: [{ url: "/og.png", width: 1200, height: 630, alt: "Taraposh" }] },
+  title: { default: "Das Sitare: press-on nails. Ten stars, yours to wear.", template: "%s | Das Sitare" },
+  description: "Hand-designed press-on nail sets, ready-made or made to your idea. Delivered across Pakistan.",
+  applicationName: "Das Sitare",
+  openGraph: { type: "website", siteName: "Das Sitare", locale: "en_PK", images: [{ url: "/og.png", width: 1200, height: 630, alt: "Das Sitare" }] },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
 };

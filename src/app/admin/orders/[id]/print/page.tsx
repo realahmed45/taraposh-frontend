@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { WordmarkUrdu, Wordmark } from "@/components/Logo";
+import { Wordmark } from "@/components/Logo";
 import { ErrorState, Loading } from "@/components/admin/ui";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { cx, formatPkMobile, pkDate, rs } from "@/lib/format";
@@ -65,7 +65,7 @@ function PrintDoc() {
       {doc === "slip" ? (
         <article className="mx-auto my-6 w-full max-w-[720px] bg-white p-8 text-raat shadow-sm print:my-0 print:max-w-none print:p-0 print:shadow-none">
           <header className="flex items-end justify-between gap-4">
-            <WordmarkUrdu height={44} className="text-raat" />
+            <Wordmark height={26} className="text-raat" />
             <div className="text-right">
               <p className="tnum font-display text-2xl">{o.number}</p>
               <p className="text-sm text-ink-muted">{pkDate(o.createdAt)}</p>
@@ -145,7 +145,7 @@ function PrintDoc() {
           )}
 
           <footer className="mt-10 border-t border-line pt-4 text-sm text-ink-muted">
-            <p className="font-display text-base text-raat">Thank you for choosing Taraposh.</p>
+            <p className="font-display text-base text-raat">Thank you for choosing Das Sitare.</p>
             <p className="mt-1">Something not right? Message us within the exchange window and we will sort it out.</p>
             {biz && (
               <p className="tnum mt-1">
@@ -187,7 +187,7 @@ function PrintDoc() {
 
           <div className="mt-4 border-t border-line pt-3 text-sm">
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">From</p>
-            <p className="font-semibold">{biz?.name || "Taraposh"}</p>
+            <p className="font-semibold">{biz?.name || "Das Sitare"}</p>
             {biz && (biz.returnAddress || biz.address) && <p className="whitespace-pre-wrap">{biz.returnAddress || biz.address}</p>}
             {biz?.phone && <p className="tnum">{biz.phone}</p>}
           </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Wordmark, WordmarkUrdu } from "@/components/Logo";
+import { Wordmark } from "@/components/Logo";
 import { formatPkMobile, normalizePkMobile, safePath, waLink } from "@/lib/format";
 import type { Site } from "@/lib/types";
 
@@ -13,10 +13,7 @@ export function Footer({ site }: { site: Site | null }) {
       <div className="container-page grid gap-10 py-14 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div>
           <Wordmark height={24} className="text-white" />
-          <div className="mt-5">
-            <WordmarkUrdu height={44} className="text-white/90" />
-          </div>
-          <p className="mt-4 max-w-xs text-sm text-white/70">Dressed in stars. Artificial jewellery, made to be worn and enjoyed.</p>
+          <p className="mt-4 max-w-xs text-sm text-white/70">Ten stars. Yours to wear.</p>
         </div>
         <nav aria-label="Shop">
           <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-white/60">Shop</h2>
@@ -89,7 +86,7 @@ export function Footer({ site }: { site: Site | null }) {
       <div className="border-t border-white/10">
         <div className="container-page flex flex-col gap-2 py-5 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {year} {b?.legalName || b?.name || "Taraposh"}. Delivered across Pakistan.
+            © {year} {b?.legalName || b?.name || "Das Sitare"}. Delivered across Pakistan.
           </p>
           <ul className="flex gap-5">
             <li>

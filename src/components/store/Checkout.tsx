@@ -17,8 +17,8 @@ import { EmptyState } from "./Constellation";
 
 type Method = "cod" | "bank" | "easypaisa" | "jazzcash";
 const METHOD_LABEL: Record<Method, string> = { cod: "Cash on delivery", bank: "Bank transfer", easypaisa: "Easypaisa", jazzcash: "JazzCash" };
-const FORM_KEY = "tp_checkout_form";
-const IDEM_KEY = "tp_checkout_key";
+const FORM_KEY = "ds_checkout_form";
+const IDEM_KEY = "ds_checkout_key";
 
 interface Form {
   name: string;
@@ -60,7 +60,7 @@ export function Checkout({ cities, site }: { cities: City[]; site: Site | null }
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(FORM_KEY) ?? "null") as Partial<Form> | null;
-      const city = localStorage.getItem("tp_city") ?? "";
+      const city = localStorage.getItem("ds_city") ?? "";
       setForm((f) => ({ ...f, cityId: city, ...(saved ?? {}) }));
     } catch {
       /* ignore */
@@ -159,10 +159,10 @@ export function Checkout({ cities, site }: { cities: City[]; site: Site | null }
       });
       setPlaced(true);
       try {
-        sessionStorage.setItem("tp_last_order", JSON.stringify(r));
+        sessionStorage.setItem("ds_last_order", JSON.stringify(r));
         sessionStorage.removeItem(IDEM_KEY);
         sessionStorage.removeItem(FORM_KEY);
-        localStorage.setItem("tp_city", form.cityId);
+        localStorage.setItem("ds_city", form.cityId);
       } catch {
         /* ignore */
       }

@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/store/Constellation";
 import { apiGet } from "@/lib/api";
 import { Markdown } from "@/lib/markdown";
 
-export const metadata: Metadata = { title: "Questions and answers", description: "Delivery, payment, exchange and care: answers to common questions about ordering from Taraposh.", alternates: { canonical: "/faq" } };
+export const metadata: Metadata = { title: "Questions and answers", description: "Delivery, payment, exchange and care: answers to common questions about ordering from Das Sitare.", alternates: { canonical: "/faq" } };
 
 interface Item {
   id: string;

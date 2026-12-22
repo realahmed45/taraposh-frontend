@@ -101,7 +101,7 @@ function OrdersList() {
 
       <form onSubmit={onSearch} role="search" className="mb-3 flex items-end gap-2">
         <div className="min-w-0 flex-1">
-          <Input label="Search by order number, phone or name" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="TP-7K4M2Q, 0300 1234567 or Ayesha" autoComplete="off" />
+          <Input label="Search by order number, phone or name" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="DS-7K4M2Q, 0300 1234567 or Ayesha" autoComplete="off" />
         </div>
         <Button type="submit" variant="night" className="min-h-12">
           Search

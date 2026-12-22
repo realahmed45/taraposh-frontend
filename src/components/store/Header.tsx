@@ -38,7 +38,7 @@ export function Header({ menu, moreLinks }: { menu: MenuItem[]; moreLinks: MenuI
           </svg>
         </button>
 
-        <Link href="/" aria-label="Taraposh home" className="mr-auto flex min-h-11 items-center px-1 lg:mr-10">
+        <Link href="/" aria-label="Das Sitare home" className="mr-auto flex min-h-11 items-center px-1 lg:mr-10">
           <Wordmark height={22} className="text-raat" />
         </Link>
 

@@ -478,7 +478,6 @@ function ListEditor({ label, hint, items, onChange, placeholder, validate, input
 export function AlertsSection({ settings, onSaved, alertKinds, integrations }: SectionProps & { alertKinds: string[]; integrations: Record<string, string | boolean> }) {
   const a = settings.alerts;
   const [emails, setEmails] = useState<string[]>(a.emails ?? []);
-  const [chats, setChats] = useState<string[]>(a.telegramChatIds ?? []);
   // Alerts are on unless switched off.
   const [enabled, setEnabled] = useState<Record<string, boolean>>(() => Object.fromEntries(alertKinds.map((k) => [k, a.enabled?.[k] !== false])));
   const { save, saving, fields, error } = useSettingsSave(onSaved);
@@ -489,13 +488,10 @@ export function AlertsSection({ settings, onSaved, alertKinds, integrations }: S
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void save({ alerts: { emails, telegramChatIds: chats, enabled } });
+          void save({ alerts: { emails, enabled } });
         }}
       >
-        <div className="space-y-5">
-          <ListEditor label="Email alerts to" hint="Add each address that should hear about new orders and problems." items={emails} onChange={setEmails} placeholder="you@example.com" inputMode="email" max={10} validate={(v) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? null : "That doesn't look like an email address.")} />
-          <ListEditor label="Telegram chat IDs" hint="A chat ID is a number. Message your alerts bot, then add the ID it gives you." items={chats} onChange={setChats} placeholder="123456789" inputMode="text" max={10} validate={(v) => (/^-?\d{3,20}$/.test(v) ? null : "Chat IDs are numbers.")} />
-        </div>
+        <ListEditor label="Email alerts to" hint="Add each address that should hear about new orders and problems." items={emails} onChange={setEmails} placeholder="you@example.com" inputMode="email" max={10} validate={(v) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? null : "That doesn't look like an email address.")} />
 
         <h3 className="mb-1 mt-6 text-lg">Tell me about</h3>
         <div className="divide-y divide-line">
@@ -507,7 +503,6 @@ export function AlertsSection({ settings, onSaved, alertKinds, integrations }: S
         <SaveBar saving={saving} error={error} />
       </form>
       <div className="mt-6 border-t border-line pt-4">
-        <Mode label="Telegram" value={integrations.telegram} />
         <Mode label="Email" value={integrations.email} />
         <p className="mt-2 text-sm text-ink-muted">Send yourself a test from System health.</p>
       </div>

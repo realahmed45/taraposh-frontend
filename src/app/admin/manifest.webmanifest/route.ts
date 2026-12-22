@@ -4,9 +4,9 @@ import tokens from "@/styles/brand-tokens.json";
 export function GET() {
   return new Response(
     JSON.stringify({
-      name: "Taraposh admin",
-      short_name: "Taraposh",
-      description: "Orders, stock and products for Taraposh.",
+      name: "Das Sitare admin",
+      short_name: "Das Sitare",
+      description: "Orders, stock and products for Das Sitare.",
       id: "/admin",
       start_url: "/admin",
       scope: "/admin",

@@ -26,8 +26,8 @@ test("a customer can order with cash on delivery and confirm", async ({ page }) 
   await place.dblclick(); // a double tap must make one order
 
   await expect(page).toHaveURL(/\/thank-you/);
-  const number = await page.getByText(/TP-[A-Z0-9]{6}/).first().innerText();
-  expect(number).toMatch(/TP-[A-Z0-9]{6}/);
+  const number = await page.getByText(/DS-[A-Z0-9]{6}/).first().innerText();
+  expect(number).toMatch(/DS-[A-Z0-9]{6}/);
 
   await page.getByRole("link", { name: "Confirm my order" }).click();
   await page.getByRole("button", { name: "Confirm my order" }).click();
@@ -36,12 +36,12 @@ test("a customer can order with cash on delivery and confirm", async ({ page }) 
   // Refreshing the thank-you page must not make another order or lose this one.
   await page.goBack();
   await page.reload();
-  await expect(page.getByText(/TP-[A-Z0-9]{6}/).first()).toBeVisible();
+  await expect(page.getByText(/DS-[A-Z0-9]{6}/).first()).toBeVisible();
 });
 
 test("tracking never says whether an order exists", async ({ page }) => {
   await page.goto("/track");
-  await page.getByLabel("Order number").fill("TP-AAAAAA");
+  await page.getByLabel("Order number").fill("DS-AAAAAA");
   await page.getByLabel("Mobile number").fill("03001234567");
   await page.getByRole("button", { name: "Find my order" }).click();
   await expect(page.getByText("We couldn't find an order with those details")).toBeVisible();

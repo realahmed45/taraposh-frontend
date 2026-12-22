@@ -8,7 +8,7 @@ export default function NotFound() {
     <main className="grid min-h-dvh place-items-center">
       <div>
         <div className="flex justify-center">
-          <Link href="/" aria-label="Taraposh home">
+          <Link href="/" aria-label="Das Sitare home">
             <Wordmark height={24} className="text-raat" />
           </Link>
         </div>

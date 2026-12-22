@@ -50,7 +50,7 @@ export function VariantPicker({ open, onClose, onPick, title = "Add a piece" }: 
   const rows = data?.variants ?? [];
   return (
     <Dialog open={open} onClose={onClose} title={title} side="bottom">
-      <Input label="Search by name or SKU" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. jhumka or TP-" autoComplete="off" />
+      <Input label="Search by name or SKU" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. jhumka or DS-" autoComplete="off" />
       <div className="mt-4">
         <ListState loading={loading} error={error} onRetry={reload} hasData={!!data} isEmpty={rows.length === 0} empty={<Empty>No pieces match. Try a shorter word.</Empty>}>
           <ul className="divide-y divide-line">

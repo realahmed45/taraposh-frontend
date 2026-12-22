@@ -573,7 +573,7 @@ export default function OrderPage() {
 
 function MessageRow({ m, busy, onMarkSent, onResend }: { m: OrderMessage; busy: string | null; onMarkSent: () => void; onResend: () => void }) {
   const [openText, setOpenText] = useState(false);
-  const channel = m.channel === "email" ? "Email" : m.channel === "whatsapp" ? "WhatsApp" : "Telegram";
+  const channel = m.channel === "email" ? "Email" : "WhatsApp";
   return (
     <li className="py-3">
       <div className="flex flex-wrap items-start justify-between gap-2">

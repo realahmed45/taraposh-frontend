@@ -6,7 +6,7 @@ import { track } from "@/lib/tracking";
 /** Records a search once per term per visit. */
 export function SearchTracker({ term }: { term: string }) {
   useEffect(() => {
-    const k = `tp_s_${term.toLowerCase()}`;
+    const k = `ds_s_${term.toLowerCase()}`;
     try {
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, "1");

@@ -1,6 +1,6 @@
-# Taraposh frontend
+# Das Sitare frontend
 
-The storefront and admin for Taraposh, built with Next.js (App Router), TypeScript and Tailwind CSS. It is deployed to Vercel and talks to the `taraposh-backend` API on Render.
+The storefront and admin for Das Sitare, built with Next.js (App Router), TypeScript and Tailwind CSS. It is deployed to Vercel and talks to the `taraposh-backend` API on Render.
 
 The browser only ever talks to this site: `/api/*` and `/feeds/*` are forwarded to the backend by Next.js rewrites, so admin cookies are first-party and no CORS setup is needed.
 

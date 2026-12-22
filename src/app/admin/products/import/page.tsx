@@ -51,14 +51,14 @@ const COLUMN_HELP: Record<string, string> = {
 };
 
 function downloadTemplate() {
-  const example = ["Meena Jhumka", "TP-MJ-GRN", "1450", "6", "Earrings", "Green", "620", "Anarkali Traders", "AT-118", "Hand painted meenakari jhumka.", "Brass", "Gold plated", ""];
-  const example2 = ["Meena Jhumka", "TP-MJ-RED", "1450", "4", "Earrings", "Red", "620", "Anarkali Traders", "AT-119", "", "", "", ""];
+  const example = ["Meena Jhumka", "DS-MJ-GRN", "1450", "6", "Earrings", "Green", "620", "Anarkali Traders", "AT-118", "Hand painted meenakari jhumka.", "Brass", "Gold plated", ""];
+  const example2 = ["Meena Jhumka", "DS-MJ-RED", "1450", "4", "Earrings", "Red", "620", "Anarkali Traders", "AT-119", "", "", "", ""];
   const cell = (v: string) => `"${v.replace(/"/g, '""')}"`;
   const csv = `\uFEFF${[COLUMNS, example, example2].map((r) => r.map(cell).join(",")).join("\r\n")}\r\n`;
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = "taraposh-products-template.csv";
+  a.download = "dassitare-products-template.csv";
   document.body.appendChild(a);
   a.click();
   a.remove();
