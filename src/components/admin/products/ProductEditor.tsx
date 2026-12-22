@@ -14,6 +14,7 @@ import { isoToPkLocal, pkLocalToIso, toInt, useLoad } from "@/lib/admin/hooks";
 import { imgBody } from "@/lib/admin/types";
 import type { AdminProduct, Attribute, Category, Img } from "@/lib/admin/types";
 import { ProductImages } from "./ProductImages";
+import { ProductVideo } from "./ProductVideo";
 import { VariantsEditor } from "./VariantsEditor";
 import { PRODUCT_STATUS_LABEL, PRODUCT_STATUS_TONE, categoryOptions, emptyVariant, variantToDraft } from "./helpers";
 import type { VariantDraft } from "./helpers";
@@ -86,6 +87,7 @@ export function ProductEditor({ product, onSaved }: { product: AdminProduct | nu
 
   const [text, setText] = useState<Text>(() => initialText(product));
   const [images, setImages] = useState<Img[]>(() => (product?.images ?? []).map((i) => ({ ...i, alt: i.alt ?? "", variantIds: (i.variantIds ?? []).map(String) })));
+  const [video, setVideo] = useState<Img | null>(() => (product?.video?.url ? { ...product.video, alt: product.video.alt ?? "", variantIds: [] } : null));
   const [categoryIds, setCategoryIds] = useState<string[]>(() => (product?.categoryIds ?? []).map(String));
   const [attributes, setAttributes] = useState<Record<string, string[]>>(() => product?.attributes ?? {});
   const [variants, setVariants] = useState<VariantDraft[]>(() => (product?.variants.length ? product.variants.map(variantToDraft) : [emptyVariant()]));
@@ -103,6 +105,7 @@ export function ProductEditor({ product, onSaved }: { product: AdminProduct | nu
   const [pickOpen, setPickOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const removedKeys = useRef<string[]>([]);
+  const removedVideoKeys = useRef<string[]>([]);
 
   // Names and photos for the related pieces already saved on this product.
   const relatedIds = (product?.relatedProductIds ?? []).map(String).join(",");
@@ -191,6 +194,7 @@ export function ProductEditor({ product, onSaved }: { product: AdminProduct | nu
       seoTitle: text.seoTitle,
       seoDescription: text.seoDescription,
       images: images.map(imgBody),
+      video: video ? imgBody(video) : null,
       fulfilment: madeToOrder ? "made_to_order" : "in_stock",
       makingDays: madeToOrder ? toInt(makingDays) : null,
       dailyCapacity: madeToOrder && dailyCapacity.trim() ? toInt(dailyCapacity) : null,
@@ -233,6 +237,9 @@ export function ProductEditor({ product, onSaved }: { product: AdminProduct | nu
       const gone = removedKeys.current.filter((k) => !saved.images.some((i) => i.key === k));
       removedKeys.current = [];
       for (const key of gone) void call("/admin/catalog/uploads/images", { method: "DELETE", body: { key } }).catch(() => undefined);
+      const goneVideos = removedVideoKeys.current.filter((k) => saved.video?.key !== k);
+      removedVideoKeys.current = [];
+      for (const key of goneVideos) void call("/admin/catalog/uploads/video", { method: "DELETE", body: { key } }).catch(() => undefined);
       toast(status === "published" ? "Saved. It is live in the shop." : status === "scheduled" ? "Saved and scheduled" : "Draft saved");
       if (id) onSaved?.(saved);
       else router.replace(`/admin/products/${String(saved._id)}`);
@@ -338,6 +345,22 @@ export function ProductEditor({ product, onSaved }: { product: AdminProduct | nu
         {err("images") && (
           <p role="alert" className="mt-3 text-sm text-error">
             {err("images")}
+          </p>
+        )}
+      </Card>
+
+      <Card title="Video">
+        <ProductVideo
+          video={video}
+          setVideo={setVideo}
+          poster={images[0]?.url}
+          onRemovedKey={(key) => {
+            removedVideoKeys.current.push(key);
+          }}
+        />
+        {err("video") && (
+          <p role="alert" className="mt-3 text-sm text-error">
+            {err("video")}
           </p>
         )}
       </Card>

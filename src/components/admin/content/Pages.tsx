@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
@@ -36,7 +37,11 @@ export function Pages() {
     <Card title="Pages" actions={<Button onClick={() => setDraft(blank)}>New page</Button>}>
       {toReview > 0 && (
         <Notice tone="warning" title={`${toReview} ${toReview === 1 ? "page needs" : "pages need"} your review`} className="mb-4">
-          These were drafted for you. Read each one, change what is not right for your shop, and save it before you launch.
+          These were drafted for you. Read each one, change what is not right for your shop, and save it before you launch. Your own numbers and details go in{" "}
+          <Link href="/admin/settings?tab=facts" className="font-semibold underline underline-offset-2">
+            Settings, Shop facts
+          </Link>
+          , not in the page text.
         </Notice>
       )}
       <ListState
@@ -141,7 +146,7 @@ function PageForm({ initial, onClose, onDone }: { initial: Draft; onClose: () =>
             value={d.body}
             onChange={(e) => setD({ ...d, body: e.target.value })}
             className="font-mono text-sm"
-            hint="Markdown: ## Heading, **bold**, - list item, [link text](/p/delivery). Leave an empty line between paragraphs."
+            hint="Markdown: ## Heading, **bold**, - list item, [link text](/p/delivery). Leave an empty line between paragraphs. Names in double braces, like {{exchange_days}}, are filled from Settings, Shop facts; while a fact is empty its sentence is left off the page."
             error={act.fields.body}
           />
           <Textarea label="Search description" optional rows={2} maxLength={170} value={d.seoDescription} onChange={(e) => setD({ ...d, seoDescription: e.target.value })} hint={`Shown under the page title on Google. ${d.seoDescription.length} of 170 characters.`} error={act.fields.seoDescription} />

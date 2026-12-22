@@ -132,6 +132,23 @@ export default function OrderPage() {
         {customer?.blocked && <Badge tone="error">Blocked customer</Badge>}
       </div>
 
+      {order.customRequestId && (
+        <Notice tone={order.customReady || !packing ? "info" : "warning"} title="Custom order" className="mb-4">
+          <p>
+            {status === "pending_confirmation"
+              ? `Made from an accepted quote. The customer pays ${rs(order.advanceAmount ?? order.total)} in advance${order.codAmount > 0 ? ` and ${rs(order.codAmount)} on delivery` : ""}.`
+              : packing && !order.customReady
+                ? "This set is still being made. It can be packed and dispatched once you tap Ready to pack on the request."
+                : packing
+                  ? "The set is made and ready to pack."
+                  : "Made from a custom request."}
+          </p>
+          <Link href={`/admin/custom/${order.customRequestId}`} className="mt-1 inline-flex min-h-11 items-center font-semibold text-raat underline underline-offset-2">
+            Open the custom request
+          </Link>
+        </Notice>
+      )}
+
       {error && <Notice tone="error" className="mb-4">{error}</Notice>}
       {act.error && !dialog && !confirmTo && !inspect && <Notice tone="error" className="mb-4">{act.error}</Notice>}
 
@@ -164,7 +181,7 @@ export default function OrderPage() {
                     <span className="tnum select-all">{order.payment.transactionId || "Not given"}</span>
                   </Row>
                   <Row label="Should be">
-                    <span className="tnum font-semibold">{rs(order.total)}</span>
+                    <span className="tnum font-semibold">{rs(order.advanceAmount ?? order.total)}</span>
                   </Row>
                   {order.payment.screenshotKey ? (
                     <Button variant="secondary" className="mt-2" onClick={() => setDialog("screenshot")}>

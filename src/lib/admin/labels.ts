@@ -125,6 +125,10 @@ export const ALERT_LABEL: Record<string, string> = {
   daily_summary: "Daily summary",
   system_problem: "System problem",
   admin_login: "Admin sign-in",
+  custom_request: "New custom request",
+  quote_accepted: "Custom quote accepted",
+  make_this: "Custom set to make (payment approved)",
+  custom_due_soon: "Custom set due tomorrow and not ready",
 };
 
 export const HOME_SECTION_LABEL: Record<string, string> = {

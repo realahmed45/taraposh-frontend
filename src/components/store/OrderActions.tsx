@@ -121,7 +121,9 @@ export function OrderActions({ token }: { token: string }) {
             <p className="mt-2 text-ink-muted">Thanks. We&apos;ll confirm as soon as we&apos;ve checked it. If you sent the wrong details, you can send them again below.</p>
           ) : (
             <p className="mt-2 text-ink-muted">
-              Send exactly <span className="tnum font-semibold text-ink">{rs(o.total)}</span> to one of these accounts, then share the transaction ID and a screenshot.
+              Send exactly <span className="tnum font-semibold text-ink">{rs(o.payNow ?? o.total)}</span> to one of these accounts, then share the transaction ID and a screenshot.
+              {o.isCustom && o.codAmount > 0 ? ` The remaining ${rs(o.codAmount)} is paid in cash on delivery.` : ""}
+              {o.isCustom ? " We start making your set as soon as the payment is checked." : ""}
             </p>
           )}
           {view.paymentAccounts.length === 0 ? (
@@ -208,17 +210,23 @@ export function OrderActions({ token }: { token: string }) {
           )}
         </div>
       )}
-      {o.orderStatus === "cancelled" && (
-        <ButtonLink href={`/reorder/${t}`} variant="secondary">
-          Order these again
-        </ButtonLink>
-      )}
+      {o.orderStatus === "cancelled" &&
+        (o.isCustom ? (
+          <ButtonLink href="/design-your-own" variant="secondary">
+            Design another
+          </ButtonLink>
+        ) : (
+          <ButtonLink href={`/reorder/${t}`} variant="secondary">
+            Order these again
+          </ButtonLink>
+        ))}
+      {o.isCustom && o.orderStatus === "confirmed" && <p className="text-sm text-ink-muted">A custom set is made only for you, so it can&apos;t be cancelled here once making has started. Message us if something is wrong.</p>}
       {o.exchangeRequests && o.exchangeRequests.length > 0 && (
         <Notice tone="info" title="Exchange request">
           {o.exchangeRequests[o.exchangeRequests.length - 1].reason}: {o.exchangeRequests[o.exchangeRequests.length - 1].status === "requested" ? "received. We'll message you within a day." : o.exchangeRequests[o.exchangeRequests.length - 1].status}
         </Notice>
       )}
-      {o.orderStatus === "delivered" && !can.requestExchange && !(o.exchangeRequests ?? []).length && <p className="text-sm text-ink-muted">The {view.exchangeWindowDays}-day exchange period for this order has ended.</p>}
+      {o.orderStatus === "delivered" && !o.isCustom && !can.requestExchange && !(o.exchangeRequests ?? []).length && <p className="text-sm text-ink-muted">The {view.exchangeWindowDays}-day exchange period for this order has ended.</p>}
 
       <Dialog
         open={dialog === "cancel"}
@@ -237,7 +245,7 @@ export function OrderActions({ token }: { token: string }) {
         }
       >
         {msg?.tone === "error" && <Notice tone="error" title={msg.text} className="mb-3" />}
-        <p className="mb-4 text-ink-muted">The pieces go back on sale straight away. This can&apos;t be undone, but you can order again.</p>
+        <p className="mb-4 text-ink-muted">{o.isCustom ? "Your custom set won't be made. This can't be undone, but you can send a new request." : "The pieces go back on sale straight away. This can't be undone, but you can order again."}</p>
         <Textarea label="Why are you cancelling?" optional rows={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} />
       </Dialog>
 

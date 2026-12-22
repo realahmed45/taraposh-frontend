@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
 import { Input, Notice } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
 import { Badge, Card, Confirm, Empty, ErrorState, ListState, Loading, PageHeader, Row } from "@/components/admin/ui";
@@ -92,6 +93,9 @@ export default function SystemPage() {
   const [testTo, setTestTo] = useState("");
   const [testEmails, setTestEmails] = useState<TestEmails | null>(null);
   const [inlineError, setInlineError] = useState<{ where: string; message: string } | null>(null);
+  const [restoreName, setRestoreName] = useState<string | null>(null);
+  const [restoreWord, setRestoreWord] = useState("");
+  const [restored, setRestored] = useState<{ from: string; safetyBackup: string } | null>(null);
 
   async function go<R>(name: string, where: string, fn: () => Promise<R>): Promise<R | undefined> {
     setInlineError(null);
@@ -151,6 +155,23 @@ export default function SystemPage() {
     const r = await go("backup", "backup", () => call<{ name: string; bytes: number; collections: number }>("/admin/system/backup", { method: "POST" }));
     if (r) {
       toast(`Backup saved (${size(r.bytes)})`);
+      reload();
+    }
+  }
+  function askRestore(name: string) {
+    setInlineError(null);
+    setRestoreWord("");
+    setRestoreName(name);
+  }
+  async function doRestore() {
+    if (!restoreName || restoreWord !== "RESTORE") return;
+    const from = restoreName;
+    const r = await go("restore", "restore", () => call<{ collections: number; documents: number; safetyBackup: string }>("/admin/system/restore", { method: "POST", body: { name: from, confirm: restoreWord } }));
+    if (r) {
+      setRestoreName(null);
+      setRestoreWord("");
+      setRestored({ from, safetyBackup: r.safetyBackup });
+      toast("Backup restored");
       reload();
     }
   }
@@ -383,20 +404,37 @@ export default function SystemPage() {
               {me.role === "owner" ? "Tap Back up now to save a full copy of orders, products and settings." : "Ask the owner to make the first backup."}
             </Notice>
           )}
-          {me.role !== "owner" && <p className="mt-2 text-sm text-ink-muted">Only the owner can start a backup.</p>}
+          {restored && (
+            <Notice tone="success" title="Backup restored" className="mt-3">
+              <span className="break-all">
+                The shop now holds the data from {restored.from}. What was there just before is saved as {restored.safetyBackup}, so you can go back to it.
+              </span>
+            </Notice>
+          )}
+          {me.role !== "owner" && <p className="mt-2 text-sm text-ink-muted">Only the owner can start or restore a backup.</p>}
           {data.backups.length > 0 && (
             <ul className="mt-3 divide-y divide-line">
               {data.backups.map((b) => (
-                <li key={b.name} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2 text-sm">
-                  <span className="min-w-0 break-all">{b.name}</span>
-                  <span className="tnum text-ink-muted">
-                    {b.at ? pkDate(b.at, true) : ""} · {size(b.size)}
+                <li key={b.name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-sm">
+                  <span className="min-w-0 flex-1 basis-48">
+                    <span className="block break-all">{b.name}</span>
+                    <span className="tnum block text-ink-muted">
+                      {b.at ? `${pkDate(b.at, true)} · ` : ""}
+                      {size(b.size)}
+                    </span>
                   </span>
+                  {me.role === "owner" && (
+                    <Button variant="danger" onClick={() => askRestore(b.name)} aria-label={`Restore ${b.name}`}>
+                      Restore
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>
           )}
-          <p className="mt-3 text-sm text-ink-muted">Restoring a backup is done on the server with the restore command in the runbook, so it can never happen by a stray tap.</p>
+          {me.role === "owner" && data.backups.length > 0 && (
+            <p className="mt-3 text-sm text-ink-muted">Restore replaces the shop&apos;s data with the copy you choose. It asks you to type RESTORE first, and it saves a backup of today&apos;s data before it starts.</p>
+          )}
         </Card>
 
         <Card title="Send test emails">
@@ -436,6 +474,43 @@ export default function SystemPage() {
 
         {me.role === "owner" && <AuditLog />}
       </div>
+
+      <Dialog
+        open={!!restoreName}
+        onClose={() => {
+          if (act.busy !== "restore") setRestoreName(null);
+        }}
+        title="Restore this backup?"
+        footer={
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="ghost" onClick={() => setRestoreName(null)} disabled={act.busy === "restore"}>
+              Keep today&apos;s data
+            </Button>
+            <Button variant="danger" form="restore-form" type="submit" loading={act.busy === "restore"} loadingText="Restoring…" disabled={restoreWord !== "RESTORE"}>
+              Replace data with this backup
+            </Button>
+          </div>
+        }
+      >
+        <form
+          id="restore-form"
+          className="space-y-3 text-[15px]"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void doRestore();
+          }}
+        >
+          <Notice tone="error" title="This replaces everything in the shop">
+            Orders, customers, products, stock, pages and settings all go back to how they were in this backup. Anything added or changed since then is removed from the shop.
+          </Notice>
+          <p className="break-all">
+            Backup: <span className="font-semibold">{restoreName}</span>
+          </p>
+          <p>A backup of the data as it is right now is saved first, so you can undo this by restoring that one.</p>
+          <Input label="Type RESTORE to confirm" value={restoreWord} onChange={(e) => setRestoreWord(e.target.value)} autoComplete="off" autoCapitalize="characters" spellCheck={false} hint="Capital letters." />
+          {inlineError?.where === "restore" && <Notice tone="error">{inlineError.message}</Notice>}
+        </form>
+      </Dialog>
 
       <Confirm open={!!dismiss} onClose={() => setDismiss(null)} onConfirm={() => void doDismiss()} title="Dismiss this failed job?" confirmLabel="Dismiss job" loading={act.busy === "dismiss"} error={inlineError?.where === "dismiss" ? inlineError.message : null}>
         <p>{dismiss ? humanize(dismiss.type) : ""} will be removed from this list and will not be tried again.</p>

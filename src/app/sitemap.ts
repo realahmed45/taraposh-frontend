@@ -16,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     u("/", undefined, 1),
     u("/shop", undefined, 0.9),
+    u("/design-your-own", undefined, 0.8),
     u("/faq", undefined, 0.4),
     ...(data?.categories ?? []).map((c) => u(`/c/${c.slug}`, c.updatedAt, 0.8)),
     ...(data?.collections ?? []).map((c) => u(`/collections/${c.slug}`, c.updatedAt, 0.7)),

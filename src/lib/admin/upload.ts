@@ -52,6 +52,17 @@ export async function uploadImage(file: File, folder: UploadFolder, onProgress?:
   return first.image;
 }
 
+export const MAX_VIDEO_BYTES = 30 * 1024 * 1024;
+
+/** Upload one product video (MP4 or WebM, up to 30 MB) with progress. The server checks the real file type. */
+export async function uploadVideo(file: File, onProgress?: (fraction: number) => void): Promise<Img> {
+  const form = new FormData();
+  form.append("file", file, file.name);
+  const r = await xhrPost<{ video: Img }>("/admin/catalog/uploads/video", form, onProgress);
+  if (!r?.video) throw new Error("The upload didn't work. Please try again.");
+  return r.video;
+}
+
 /** Re-crop to 4:5 from a crop box given as fractions of the picture. */
 export async function cropImage(file: Blob, box: { x: number; y: number; width: number; height: number }): Promise<Img> {
   const form = new FormData();

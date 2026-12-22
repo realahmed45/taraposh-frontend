@@ -117,6 +117,8 @@ export interface AdminProduct {
   care: string;
   sizeGuide: string;
   images: Img[];
+  /** One short video, shown as the last slide of the product gallery. */
+  video?: Img | null;
   vendor: string;
   tags: string[];
   status: "draft" | "published" | "scheduled" | "archived";
@@ -197,6 +199,11 @@ export interface Order {
   _id: string;
   id?: string;
   number: string;
+  /** Set when this order was made from an accepted custom quote. */
+  customRequestId?: string | null;
+  customReady?: boolean;
+  /** Custom orders: the part paid in advance (the rest is collected on delivery). */
+  advanceAmount?: number | null;
   source: string;
   customerId?: string;
   customer: OrderCustomer;

@@ -34,6 +34,7 @@ export const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "People and numbers",
     items: [
+      { href: "/admin/custom", label: "Custom requests", hint: "Quote, make and track custom orders" },
       { href: "/admin/orders/call-list", label: "Call these", hint: "Orders waiting for a phone call" },
       { href: "/admin/customers", label: "Customers", hint: "History, notes, block list" },
       { href: "/admin/reports", label: "Reports", hint: "Sales, profit, best sellers" },

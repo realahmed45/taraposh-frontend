@@ -23,6 +23,11 @@ export function Footer({ site }: { site: Site | null }) {
                 Shop all
               </Link>
             </li>
+            <li>
+              <Link href="/design-your-own" className="inline-flex min-h-11 items-center text-[15px] hover:text-sona">
+                Design your own
+              </Link>
+            </li>
             {(site?.menu ?? []).map((m) => (
               <li key={m.href}>
                 <Link href={safePath(m.href)} className="inline-flex min-h-11 items-center text-[15px] hover:text-sona">

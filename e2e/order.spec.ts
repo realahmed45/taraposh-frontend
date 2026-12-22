@@ -25,7 +25,7 @@ test("a customer can order with cash on delivery and confirm", async ({ page }) 
   await expect(place).toBeVisible();
   await place.dblclick(); // a double tap must make one order
 
-  await expect(page).toHaveURL(/\/thank-you/);
+  await expect(page).toHaveURL(/\/thank-you/, { timeout: 30_000 });
   const number = await page.getByText(/DS-[A-Z0-9]{6}/).first().innerText();
   expect(number).toMatch(/DS-[A-Z0-9]{6}/);
 

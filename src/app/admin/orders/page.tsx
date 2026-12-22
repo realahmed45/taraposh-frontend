@@ -88,8 +88,9 @@ function OrdersList() {
         sub={data ? `${data.total} order${data.total === 1 ? "" : "s"}` : undefined}
         actions={
           <>
-            <a href="/api/admin/orders/export.csv" download className={buttonClass("secondary")}>
-              Download CSV
+            {/* The file holds exactly the orders this search and filter show (every page of them). */}
+            <a href={`/api/admin/orders/export.csv${qs({ q, status, payment, method })}`} download className={buttonClass("secondary")}>
+              {q || status || payment || method ? "Download these as CSV" : "Download CSV"}
             </a>
             <ButtonLink href="/admin/orders/call-list" variant="secondary">
               Call these

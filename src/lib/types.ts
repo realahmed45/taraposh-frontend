@@ -183,6 +183,11 @@ export interface PublicOrder {
   deliveryFee: number;
   total: number;
   codAmount: number;
+  /** Custom orders (made from an accepted quote): the set is made first, and a deposit may be paid in advance. */
+  isCustom?: boolean;
+  customReady?: boolean;
+  /** What is paid in advance. Equal to the total unless a custom order has a deposit. */
+  payNow?: number;
   customer: { name: string; phone: string; city: string; cityId?: string; address: string; landmark?: string; email?: string };
   payment?: { submittedAt?: string; rejectReason?: string; transactionId?: string };
   exchangeRequests?: { reason: string; status: string; createdAt: string }[];

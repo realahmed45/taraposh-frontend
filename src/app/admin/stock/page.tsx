@@ -6,7 +6,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
-import { Input, Notice } from "@/components/ui/Field";
+import { Input, Notice, inputClass } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
 import { Badge, Check, Empty, ListState, Loading, PageHeader, Thumb } from "@/components/admin/ui";
 import { call } from "@/lib/client";
@@ -68,6 +68,7 @@ function StockScreen() {
   const [receive, setReceive] = useState<StockRow | null>(null);
   const [damaged, setDamaged] = useState<StockRow | null>(null);
   const [history, setHistory] = useState<StockRow | null>(null);
+  const [many, setMany] = useState(false);
 
   const patch: Patch = (id, change) =>
     setData((d) => ({
@@ -80,7 +81,17 @@ function StockScreen() {
 
   return (
     <>
-      <PageHeader title="Stock" sub="Type the new count and save. Every change is kept in the history." />
+      <PageHeader
+        title="Stock"
+        sub={many ? "Type the new counts down the list, then save them all at once." : "Type the new count and save. Every change is kept in the history."}
+        actions={
+          rows.length > 0 ? (
+            <Button variant="secondary" aria-pressed={many} onClick={() => setMany((m) => !m)}>
+              {many ? "Back to one at a time" : "Count many at once"}
+            </Button>
+          ) : undefined
+        }
+      />
       <div className="mb-4 space-y-1">
         <Input label="Search by name or SKU" type="search" value={q} onChange={(e) => { setQ(e.target.value); go(e.target.value, low, 350); }} placeholder="e.g. jhumka or DS-" autoComplete="off" enterKeyHint="search" />
         <Check label="Low stock only" checked={low} onChange={(v) => go(q, v)} />
@@ -117,13 +128,17 @@ function StockScreen() {
           )
         }
       >
-        <ul className="grid gap-3 lg:grid-cols-2">
-          {rows.map((v) => (
-            <li key={v.id}>
-              <StockCard row={v} patch={patch} onReceive={() => setReceive(v)} onDamaged={() => setDamaged(v)} onHistory={() => setHistory(v)} />
-            </li>
-          ))}
-        </ul>
+        {many ? (
+          <CountMany rows={rows} patch={patch} />
+        ) : (
+          <ul className="grid gap-3 lg:grid-cols-2">
+            {rows.map((v) => (
+              <li key={v.id}>
+                <StockCard row={v} patch={patch} onReceive={() => setReceive(v)} onDamaged={() => setDamaged(v)} onHistory={() => setHistory(v)} />
+              </li>
+            ))}
+          </ul>
+        )}
         {rows.length >= 300 && <p className="mt-3 text-sm text-ink-muted">Showing the first 300 pieces. Search to find the rest.</p>}
       </ListState>
 
@@ -131,6 +146,129 @@ function StockScreen() {
       <DamagedDialog row={damaged} onClose={() => setDamaged(null)} patch={patch} />
       <HistoryDialog row={history} onClose={() => setHistory(null)} />
     </>
+  );
+}
+
+interface BulkAnswer {
+  saved: number;
+  results: { variantId: string; ok: boolean; error?: string; onHand?: number; reserved?: number; available?: number }[];
+}
+
+/**
+ * Count many pieces at once: type new counts down the list, give one reason,
+ * save them all. Each change is recorded in the history like a single count.
+ * A line that can't be saved says why and stays filled in; the rest are saved.
+ */
+function CountMany({ rows, patch }: { rows: StockRow[]; patch: Patch }) {
+  const toast = useToast();
+  const act = useAction();
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [note, setNote] = useState("Stock count");
+  const [noteError, setNoteError] = useState<string | null>(null);
+
+  const typed = rows.filter((r) => (values[r.id] ?? "").trim() !== "");
+
+  async function saveAll(e: FormEvent) {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    const items: { variantId: string; onHand: number }[] = [];
+    for (const r of typed) {
+      const n = toInt(values[r.id] ?? "");
+      if (n === null || n < 0 || n > 100000) errs[r.id] = "Enter a whole number, 0 or more.";
+      else if (n < r.reserved) errs[r.id] = `${r.reserved} are reserved for orders, so the count can't be lower than that.`;
+      else items.push({ variantId: r.id, onHand: n });
+    }
+    const reason = note.trim();
+    setNoteError(reason ? null : "Say why the counts changed, e.g. Monthly count.");
+    setErrors(errs);
+    if (!reason || Object.keys(errs).length || items.length === 0) return;
+
+    const r = await act.run("bulk", () => call<BulkAnswer>("/admin/catalog/stock/bulk", { body: { note: reason, items } }));
+    if (!r) return;
+    const failed: Record<string, string> = {};
+    const done: string[] = [];
+    for (const x of r.results) {
+      if (x.ok && x.onHand !== undefined && x.reserved !== undefined && x.available !== undefined) {
+        patch(x.variantId, { onHand: x.onHand, reserved: x.reserved, available: x.available });
+        done.push(x.variantId);
+      } else failed[x.variantId] = x.error ?? "This one couldn't be saved. Please try again.";
+    }
+    setValues((v) => Object.fromEntries(Object.entries(v).filter(([id]) => !done.includes(id))));
+    setErrors(failed);
+    const bad = Object.keys(failed).length;
+    if (r.saved) toast(`${r.saved} count${r.saved === 1 ? "" : "s"} saved${bad ? `, ${bad} not saved` : ""}.`, bad ? "error" : "success");
+    else toast("None of the counts could be saved.", "error");
+  }
+
+  const errorCount = Object.keys(errors).length;
+
+  return (
+    <form onSubmit={(e) => void saveAll(e)} noValidate className="pb-44 lg:pb-32">
+      <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-white">
+        {rows.map((r) => {
+          const err = errors[r.id];
+          return (
+            <li key={r.id} className="px-3.5 py-2.5">
+              <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{r.title || "Untitled piece"}</p>
+                  <p className="truncate text-sm text-ink-muted">
+                    {r.label ? `${r.label} · ` : ""}
+                    <span className="tnum">{r.sku}</span>
+                  </p>
+                  <p className="tnum text-sm text-ink-muted">
+                    {r.onHand} on hand{r.reserved > 0 ? ` · ${r.reserved} reserved` : ""}
+                  </p>
+                </div>
+                <div className="w-24 shrink-0">
+                  <input
+                    className={cx(inputClass, "tnum text-center", err ? "border-error" : "border-line")}
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    autoComplete="off"
+                    enterKeyHint="next"
+                    aria-label={`New count on hand for ${r.title || "piece"} ${r.label ?? ""} ${r.sku}`}
+                    aria-invalid={!!err || undefined}
+                    aria-describedby={err ? `count-err-${r.id}` : undefined}
+                    placeholder={String(r.onHand)}
+                    value={values[r.id] ?? ""}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setValues((s) => ({ ...s, [r.id]: v }));
+                      if (err) setErrors((s) => Object.fromEntries(Object.entries(s).filter(([id]) => id !== r.id)));
+                    }}
+                  />
+                </div>
+              </div>
+              {err && (
+                <p id={`count-err-${r.id}`} role="alert" className="mt-1.5 text-sm text-error">
+                  {err}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="no-print fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-20 border-t border-line bg-white px-4 py-3 shadow-[0_-8px_24px_rgba(20,33,58,0.12)] lg:bottom-0 lg:left-64">
+        <div className="mx-auto max-w-6xl">
+          {(act.error || errorCount > 0) && (
+            <p role="alert" className="mb-2 text-sm text-error">
+              {act.error ?? `${errorCount} line${errorCount === 1 ? " needs" : "s need"} a look. They are marked in red in the list.`}
+            </p>
+          )}
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <Input label="Reason for the change" value={note} onChange={(e) => { setNote(e.target.value); setNoteError(null); }} maxLength={300} error={noteError} autoComplete="off" />
+            </div>
+            <Button type="submit" className="min-h-12 shrink-0" loading={act.busy === "bulk"} loadingText="Saving…" disabled={typed.length === 0}>
+              Save all{typed.length ? ` (${typed.length})` : ""}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </form>
   );
 }
 

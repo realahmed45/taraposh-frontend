@@ -7,12 +7,12 @@ import type { Range } from "@/components/admin/DateRange";
 import { useNotices } from "@/components/admin/Notices";
 import { Card, ErrorState, Loading, PageHeader, Stat } from "@/components/admin/ui";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { cx, rs, timeAgo } from "@/lib/format";
+import { cx, pkDate, rs, timeAgo } from "@/lib/format";
 import { useLoad } from "@/lib/admin/hooks";
 import { useAdmin } from "@/lib/admin/session";
 
 interface Dashboard {
-  needsYou: { toPack: number; paymentsToCheck: number; toCall: number; returnsToInspect: number; lowStock: number; failedJobs: number; manualMessages: number; refundsDue: number; exchangeRequests: number };
+  needsYou: { toPack: number; paymentsToCheck: number; toCall: number; returnsToInspect: number; lowStock: number; failedJobs: number; manualMessages: number; refundsDue: number; exchangeRequests: number; customToQuote: number; customToMake: number; customNextDue: string | null };
   stats: { sales: number; orders: number; deliveredOrders: number; averageOrder: number; confirmationRate: number | null; deliveryRate: number | null; returnRate: number | null };
   byDay: { date: string; orders: number; sales: number }[];
 }
@@ -29,6 +29,8 @@ export default function AdminHome() {
   const n = data?.needsYou;
   const rows: { label: string; hint: string; count: number; href: string }[] = n
     ? [
+        { label: "Custom requests to quote", hint: "Set a price and send the quote", count: n.customToQuote, href: "/admin/custom?status=new" },
+        { label: "Custom sets to make", hint: n.customNextDue ? `Next one due ${pkDate(n.customNextDue)}` : "Paid and waiting to be made", count: n.customToMake, href: "/admin/custom?view=board" },
         { label: "Orders to pack", hint: "Confirmed and waiting for you", count: n.toPack, href: "/admin/orders?status=confirmed,packed" },
         { label: "Payments to check", hint: "Advance payments with a screenshot", count: n.paymentsToCheck, href: "/admin/orders?payment=awaiting_verification" },
         { label: "Orders to call", hint: "No reply to the confirmation messages", count: n.toCall, href: "/admin/orders/call-list" },

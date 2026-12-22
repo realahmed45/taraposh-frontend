@@ -75,7 +75,8 @@ export function Gallery({ images, video, title, focusImageId }: { images: Produc
           ))}
           {video && (
             <div className="aspect-[4/5] w-full shrink-0 snap-center bg-raat">
-              <video src={video.url} poster={video.poster} controls playsInline preload="none" className="size-full object-contain" aria-label={`Video of ${title}`} />
+              {/* Never plays by itself: nothing loads until the customer taps play. The first photo stands in until then. */}
+              <video src={video.url} poster={video.poster ?? images[0]?.url} controls playsInline preload="none" className="size-full object-contain" aria-label={`Video of ${title}`} />
             </div>
           )}
         </div>

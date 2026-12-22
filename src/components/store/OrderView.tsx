@@ -3,6 +3,7 @@ import { Picture } from "@/components/Picture";
 import { pkDate, rs } from "@/lib/format";
 import { formatHands, isMeasurements } from "@/lib/measurements";
 import type { PublicOrder } from "@/lib/types";
+import { STAR_PATH } from "@/components/brand-paths";
 import { StarLine } from "./Constellation";
 
 const STAGES = ["Received", "Confirmed", "Packed", "On its way", "Delivered"];
@@ -23,6 +24,7 @@ export function statusLine(o: PublicOrder) {
     case "pending_confirmation":
       return o.paymentMethod === "cod" ? "Waiting for you to confirm." : o.payment?.submittedAt ? "We're checking your payment." : "Waiting for your payment.";
     case "confirmed":
+      if (o.isCustom) return o.customReady ? "Your set is ready. We're packing it." : "Payment received. We're making your set.";
       return "Confirmed. We're packing it.";
     case "packed":
       return "Packed and waiting for the courier.";
@@ -90,9 +92,18 @@ export function OrderItems({ o }: { o: PublicOrder }) {
       <ul className="divide-y divide-line">
         {o.items.map((i) => (
           <li key={i.id} className="flex gap-3 py-3 first:pt-0">
-            <Link href={`/product/${i.slug}`} className="block h-20 w-16 shrink-0 overflow-hidden rounded-sm bg-chaandi">
-              {i.image && <Picture src={i.image} alt="" sizes="64px" />}
-            </Link>
+            {i.slug ? (
+              <Link href={`/product/${i.slug}`} className="block h-20 w-16 shrink-0 overflow-hidden rounded-sm bg-chaandi">
+                {i.image && <Picture src={i.image} alt="" sizes="64px" />}
+              </Link>
+            ) : (
+              // A custom set has no product page: show the star instead of a photo.
+              <span className="grid h-20 w-16 shrink-0 place-items-center rounded-sm bg-chaandi" aria-hidden="true">
+                <svg viewBox="0 0 24 24" className="size-6 text-sona">
+                  <path d={STAR_PATH} fill="currentColor" />
+                </svg>
+              </span>
+            )}
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-[15px] font-medium leading-snug">{i.title}</p>
               <p className="tnum text-sm text-ink-muted">
@@ -121,6 +132,12 @@ export function OrderItems({ o }: { o: PublicOrder }) {
         <div className="border-t border-line pt-2">
           <MoneyRow k="Total" v={rs(o.total)} strong />
         </div>
+        {o.isCustom && o.codAmount > 0 && (
+          <>
+            <MoneyRow k="Paid in advance" v={rs(o.payNow ?? o.total)} />
+            <MoneyRow k="To pay on delivery" v={rs(o.codAmount)} />
+          </>
+        )}
       </dl>
       <p className="mt-3 text-sm text-ink-muted">
         {PAY[o.paymentMethod] ?? o.paymentMethod} · {PAY_STATUS[o.paymentStatus] ?? o.paymentStatus}

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AccountSection } from "@/components/admin/settings/Account";
 import { CitiesSection } from "@/components/admin/settings/Cities";
 import { AlertsSection, BusinessSection, DeliverySection, MessagesSection, PaymentsSection, ShopSection, deliverySummary } from "@/components/admin/settings/Sections";
+import { ShopFactsSection } from "@/components/admin/settings/ShopFacts";
 import { TeamSection } from "@/components/admin/settings/Team";
 import { Chips, ErrorState, Loading, PageHeader } from "@/components/admin/ui";
 import { useLoad } from "@/lib/admin/hooks";
@@ -12,6 +13,7 @@ import type { Settings, SettingsResponse } from "@/lib/admin/types";
 
 const TABS = [
   { value: "business", label: "Business" },
+  { value: "facts", label: "Shop facts" },
   { value: "delivery", label: "Delivery" },
   { value: "payments", label: "Payments" },
   { value: "messages", label: "Messages" },
@@ -28,7 +30,7 @@ function SettingsInner() {
   const params = useSearchParams();
   const raw = params.get("tab");
   const tab: Tab = TABS.some((t) => t.value === raw) ? (raw as Tab) : "business";
-  const needsSettings = tab !== "team" && tab !== "account";
+  const needsSettings = tab !== "team" && tab !== "account" && tab !== "facts";
   const { data, error, reload, setData } = useLoad<SettingsResponse>("/admin/settings");
   const onSaved = (s: Settings) => setData((d) => ({ ...d, settings: s }));
 
@@ -39,6 +41,7 @@ function SettingsInner() {
         <Chips label="Settings sections" value={tab} options={[...TABS]} onChange={(t) => router.replace(`${pathname}?tab=${t}`, { scroll: false })} />
       </div>
 
+      {tab === "facts" && <ShopFactsSection />}
       {tab === "team" && <TeamSection />}
       {tab === "account" && <AccountSection />}
 
